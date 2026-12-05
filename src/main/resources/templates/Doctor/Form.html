@@ -11,13 +11,16 @@
     <input type="text" th:field="*{id}" placeholder="Leave blank for auto-generation"/><br><br>
 
     <label>Doctor Name:</label>
-    <input type="text" th:field="*{name}" required/><br><br>
+    <input type="text" th:field="*{name}"/>
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span><br><br>
 
     <label>Department ID:</label>
-    <input type="text" th:field="*{departmentId}"/><br><br>
+    <input type="text" th:field="*{departmentId}"/>
+    <span th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}" style="color: red;"></span><br><br>
 
     <label>License Number:</label>
-    <input type="text" th:field="*{licenseNumber}"/><br><br>
+    <input type="text" th:field="*{licenseNumber}"/>
+    <span th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}" style="color: red;"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

@@ -7,15 +7,16 @@
 <h1>Add/Edit Department</h1>
 <div th:if="${errorMessage}" th:text="${errorMessage}" style="color: red; font-weight: bold; margin-bottom: 15px;"></div>
 <form th:action="@{/department}" th:object="${department}" method="post">
-
     <label>Department ID:</label>
     <input type="text" th:field="*{id}" placeholder="Leave blank for auto-generation"/><br><br>
 
     <label>Department Name:</label>
-    <input type="text" th:field="*{name}" required/><br><br>
+    <input type="text" th:field="*{name}"/>
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span><br><br>
 
     <label>Hospital ID:</label>
-    <input type="text" th:field="*{hospitalId}"/><br><br>
+    <input type="text" th:field="*{hospitalId}"/>
+    <span th:if="${#fields.hasErrors('hospitalId')}" th:errors="*{hospitalId}" style="color: red;"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><title>Room Form</title></head>
+<head>
+    <title>Room Form</title>
+</head>
 <body>
 <h1>Add/Edit Room</h1>
 <div th:if="${errorMessage}" th:text="${errorMessage}" style="color: red; font-weight: bold; margin-bottom: 15px;"></div>
@@ -9,21 +11,26 @@
     <input type="text" th:field="*{id}" placeholder="Leave blank for auto-generation"/><br><br>
 
     <label>Room Number:</label>
-    <input type="text" th:field="*{number}" required/><br><br>
+    <input type="text" th:field="*{number}"/>
+    <span th:if="${#fields.hasErrors('number')}" th:errors="*{number}" style="color: red;"></span><br><br>
 
     <label>Hospital ID:</label>
-    <input type="text" th:field="*{hospitalId}"/><br><br>
+    <input type="text" th:field="*{hospitalId}"/>
+    <span th:if="${#fields.hasErrors('hospitalId')}" th:errors="*{hospitalId}" style="color: red;"></span><br><br>
 
     <label>Floor Number:</label>
-    <input type="number" th:field="*{floorNumber}"/><br><br>
+    <input type="number" th:field="*{floorNumber}"/>
+    <span th:if="${#fields.hasErrors('floorNumber')}" th:errors="*{floorNumber}" style="color: red;"></span><br><br>
 
     <label>Capacity:</label>
-    <input type="number" step="any" th:field="*{capacity}"/><br><br>
+    <input type="number" step="any" th:field="*{capacity}"/>
+    <span th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}" style="color: red;"></span><br><br>
 
     <label>Status:</label>
     <select th:field="*{status}">
         <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
-    </select><br><br>
+    </select>
+    <span th:if="${#fields.hasErrors('status')}" th:errors="*{status}" style="color: red;"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

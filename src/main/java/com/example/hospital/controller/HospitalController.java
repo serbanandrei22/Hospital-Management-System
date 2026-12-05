@@ -2,9 +2,12 @@ package com.example.hospital.controller;
 
 import com.example.hospital.model.Hospital;
 import com.example.hospital.service.HospitalService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/hospital")
@@ -28,9 +31,19 @@ public class HospitalController {
     }
 
     @PostMapping
-    public String createHospital(@ModelAttribute Hospital hospital) {
-        hospitalService.saveHospital(hospital);
-        return "redirect:/hospital";
+    public String createHospital(@Valid @ModelAttribute("hospital") Hospital hospital,
+                                 BindingResult bindingResult,
+                                 Model model) {
+        if (bindingResult.hasErrors()) {
+            return "hospital/form";
+        }
+        try {
+            hospitalService.saveHospital(hospital);
+            return "redirect:/hospital";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("errorMessage", e.getMessage());
+            return "hospital/form";
+        }
     }
 
     @GetMapping("/{id}")
@@ -49,8 +62,12 @@ public class HospitalController {
     }
 
     @PostMapping("/{id}/delete")
-    public String deleteHospital(@PathVariable String id) {
-        hospitalService.deleteHospital(id);
+    public String deleteHospital(@PathVariable String id, RedirectAttributes redirectAttributes) {
+        try {
+            hospitalService.deleteHospital(id);
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/hospital";
     }
 }
