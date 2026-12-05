@@ -1,33 +1,51 @@
 package com.example.hospital.controller;
+
 import com.example.hospital.model.Patient;
 import com.example.hospital.service.PatientService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/patient")
 public class PatientController {
     private final PatientService patientService;
 
-    public PatientController(PatientService patientService){
-        this.patientService=patientService;
+    public PatientController(PatientService patientService) {
+        this.patientService = patientService;
     }
+
     @GetMapping
-    public String listPatients(Model model){
-        model.addAttribute("patients",patientService.getAllPatients());
+    public String listPatients(Model model) {
+        model.addAttribute("patients", patientService.getAllPatients());
         return "patient/index";
     }
+
     @GetMapping("/new")
-    public String showCreateForm(Model model){
-        model.addAttribute("patient",new Patient());
+    public String showCreateForm(Model model) {
+        model.addAttribute("patient", new Patient());
         return "patient/form";
     }
+
     @PostMapping
-    public String createPatient(@ModelAttribute Patient patient){
-        patientService.savePatient(patient);
-        return "redirect:/patient";
+    public String createPatient(@Valid @ModelAttribute("patient") Patient patient,
+                                BindingResult bindingResult,
+                                Model model) {
+        if (bindingResult.hasErrors()) {
+            return "patient/form";
+        }
+        try {
+            patientService.savePatient(patient);
+            return "redirect:/patient";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("errorMessage", e.getMessage());
+            return "patient/form";
+        }
     }
+
     @GetMapping("/{id}")
     public String showPatientDetails(@PathVariable String id, Model model) {
         Patient patient = patientService.getPatientById(id);
@@ -35,6 +53,7 @@ public class PatientController {
         model.addAttribute("patient", patient);
         return "patient/details";
     }
+
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Patient patient = patientService.getPatientById(id);
@@ -42,9 +61,14 @@ public class PatientController {
         model.addAttribute("patient", patient);
         return "patient/form";
     }
+
     @PostMapping("/{id}/delete")
-    public String deletePatient(@PathVariable String id){
-        patientService.deletePatient(id);
+    public String deletePatient(@PathVariable String id, RedirectAttributes redirectAttributes) {
+        try {
+            patientService.deletePatient(id);
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/patient";
     }
 }

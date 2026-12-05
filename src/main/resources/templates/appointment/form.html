@@ -7,23 +7,26 @@
 <h1>Add/Edit Appointment</h1>
 <div th:if="${errorMessage}" th:text="${errorMessage}" style="color: red; font-weight: bold; margin-bottom: 15px;"></div>
 <form th:action="@{/appointment}" th:object="${appointment}" method="post">
-
     <label>Appointment ID:</label>
     <input type="text" th:field="*{id}" placeholder="Leave blank for auto-generation"/><br><br>
 
     <label>Patient ID:</label>
-    <input type="text" th:field="*{patientId}" required/><br><br>
+    <input type="text" th:field="*{patientId}"/>
+    <span th:if="${#fields.hasErrors('patientId')}" th:errors="*{patientId}" style="color: red;"></span><br><br>
 
     <label>Department ID:</label>
-    <input type="text" th:field="*{departmentId}"/><br><br>
+    <input type="text" th:field="*{departmentId}"/>
+    <span th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}" style="color: red;"></span><br><br>
 
     <label>Admission Date:</label>
-    <input type="date" th:field="*{admissionDate}"/><br><br>
+    <input type="date" th:field="*{admissionDate}"/>
+    <span th:if="${#fields.hasErrors('admissionDate')}" th:errors="*{admissionDate}" style="color: red;"></span><br><br>
 
     <label>Status:</label>
     <select th:field="*{status}">
         <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
-    </select><br><br>
+    </select>
+    <span th:if="${#fields.hasErrors('status')}" th:errors="*{status}" style="color: red;"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

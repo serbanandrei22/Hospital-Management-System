@@ -1,6 +1,8 @@
 package com.example.hospital.service;
 
+import com.example.hospital.model.Appointment;
 import com.example.hospital.model.Patient;
+import com.example.hospital.repository.AppointmentRepository;
 import com.example.hospital.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 
@@ -9,12 +11,20 @@ import java.util.List;
 @Service
 public class PatientService {
     private final PatientRepository patientRepository;
+    private final AppointmentRepository appointmentRepository;
 
-    public PatientService(PatientRepository patientRepository) {
+    public PatientService(PatientRepository patientRepository, AppointmentRepository appointmentRepository) {
         this.patientRepository = patientRepository;
+        this.appointmentRepository = appointmentRepository;
     }
 
     public void savePatient(Patient patient) {
+        for (Patient existing : patientRepository.findAll()) {
+            boolean sameId = patient.getId() != null && patient.getId().equals(existing.getId());
+            if (!sameId && existing.getEmail().equalsIgnoreCase(patient.getEmail().trim())) {
+                throw new IllegalArgumentException("Eroare: Exista deja un pacient inregistrat cu email-ul " + patient.getEmail() + "!");
+            }
+        }
         patientRepository.save(patient);
     }
 
@@ -27,6 +37,11 @@ public class PatientService {
     }
 
     public void deletePatient(String id) {
+        for (Appointment app : appointmentRepository.findAll()) {
+            if (id.equals(app.getPatientId())) {
+                throw new IllegalArgumentException("Eroare: Nu poti sterge pacientul deoarece are programari asociate!");
+            }
+        }
         patientRepository.delete(id);
     }
 }

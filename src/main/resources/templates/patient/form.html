@@ -5,28 +5,28 @@
 </head>
 <body>
 <h1>Add/Edit Patient</h1>
-
+<div th:if="${errorMessage}" th:text="${errorMessage}" style="color: red; font-weight: bold; margin-bottom: 15px;"></div>
 <form th:action="@{/patient}" th:object="${patient}" method="post">
-
     <label>Patient ID:</label>
     <input type="text" th:field="*{id}" placeholder="Leave blank for auto-generation"/><br><br>
 
     <label>Patient Name:</label>
-    <input type="text" th:field="*{name}" required/><br><br>
+    <input type="text" th:field="*{name}"/>
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span><br><br>
 
     <label>Email:</label>
-    <input type="email" th:field="*{email}"/><br><br>
+    <input type="text" th:field="*{email}"/>
+    <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" style="color: red;"></span><br><br>
 
     <label>Phone Number:</label>
-    <input type="text" th:field="*{phoneNumber}"/><br><br>
+    <input type="text" th:field="*{phoneNumber}"/>
+    <span th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}" style="color: red;"></span><br><br>
 
     <label>Appointment IDs (comma-separated):</label>
     <input type="text" th:field="*{appointments}" placeholder="e.g. app1, app2"/><br><br>
 
     <button type="submit">Save</button>
 </form>
-
-<br>
-<a th:href="@{/patient}">Back to list</a>
+<br><a th:href="@{/patient}">Back to list</a>
 </body>
 </html>
