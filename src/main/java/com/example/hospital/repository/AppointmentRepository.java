@@ -8,5 +8,5 @@ import java.util.ArrayList;
 import java.util.List;
 
 public interface AppointmentRepository extends BaseRepository<Appointment>{
-    List<Appointment> findByPatientID(String patientID);
+    List<Appointment> findByPatientId(String patientID);
 }
