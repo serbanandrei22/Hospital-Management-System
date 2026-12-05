@@ -1,21 +1,40 @@
 package com.example.hospital.model;
 
+import jakarta.persistence.*;
+
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+
+@Entity
+@Table(name="appointments")
 public class Appointment implements HasId {
     public enum AppointmentStatus {
         ACTIVE,
         COMPLETED
     }
 
+    @Id
+    @Column(length=50)
     private String id;
+
+    @Column(name="departmentId")
     private String departmentId;
+
+    @Column(name="patientId")
     private String patientId;
+
+    @Column(name="admissionDate")
     private LocalDate admissionDate;
 
+    @Enumerated(EnumType.STRING)
     private AppointmentStatus status;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name="appointmentmedicallstaff",joinColumns = @JoinColumn(name="appointmentId"))
+    @Column(name="staff_id")
     private List<String> medicalStaff;
 
     public Appointment() {
