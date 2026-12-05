@@ -1,13 +1,14 @@
 package com.example.hospital.repository;
 
 import com.example.hospital.model.Appointment;
+import com.example.hospital.repository.file.InFileRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Repository
-public class AppointmentRepository extends InFileRepository<Appointment>{
+public class AppointmentRepository extends InFileRepository<Appointment> {
     public AppointmentRepository(){
         super("src/main/resources/data/appointment.json",Appointment.class);
     }

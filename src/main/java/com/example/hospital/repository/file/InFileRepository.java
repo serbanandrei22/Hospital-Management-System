@@ -1,6 +1,7 @@
-package com.example.hospital.repository;
+package com.example.hospital.repository.file;
 
 import com.example.hospital.model.HasId;
+import com.example.hospital.repository.BaseRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
@@ -8,9 +9,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
-public class InFileRepository<T extends HasId> {
+public class InFileRepository<T extends HasId> implements BaseRepository<T> {
     protected final String filePath;
     protected final Class<T> entityType;
     protected final ObjectMapper objectMapper;

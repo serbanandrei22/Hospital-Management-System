@@ -1,9 +1,8 @@
 package com.example.hospital.repository;
 
 import com.example.hospital.model.Room;
+import com.example.hospital.repository.file.InFileRepository;
 import org.springframework.stereotype.Repository;
-
-import java.util.zip.Inflater;
 
 @Repository
 public class RoomRepository extends InFileRepository<Room> {

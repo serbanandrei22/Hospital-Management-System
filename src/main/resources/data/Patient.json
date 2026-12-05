@@ -58,4 +58,10 @@
   "appointments" : [ "13" ],
   "email" : "andreea.matei@email.com",
   "phoneNumber" : "0724444444"
+}, {
+  "id" : "11",
+  "name" : "Cristi Andrei",
+  "appointments" : [ ],
+  "email" : "cristi@yahoo.com",
+  "phoneNumber" : "3423534"
 } ]
