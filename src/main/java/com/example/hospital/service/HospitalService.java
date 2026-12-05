@@ -1,16 +1,45 @@
 package com.example.hospital.service;
+
+import com.example.hospital.model.Department;
 import com.example.hospital.model.Hospital;
+import com.example.hospital.model.Room;
+import com.example.hospital.repository.DepartmentRepository;
 import com.example.hospital.repository.HospitalRepository;
+import com.example.hospital.repository.RoomRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
 @Service
 public class HospitalService {
     private final HospitalRepository hospitalRepository;
-    public HospitalService(HospitalRepository hospitalRepository){
-        this.hospitalRepository=hospitalRepository;
+    private final DepartmentRepository departmentRepository;
+    private final RoomRepository roomRepository;
+
+    public HospitalService(HospitalRepository hospitalRepository,
+                           DepartmentRepository departmentRepository,
+                           RoomRepository roomRepository) {
+        this.hospitalRepository = hospitalRepository;
+        this.departmentRepository = departmentRepository;
+        this.roomRepository = roomRepository;
     }
+
     public void saveHospital(Hospital hospital){
+        for(Hospital existing:hospitalRepository.findAll()){
+            boolean sameId=hospital.getId()!=null && hospital.getId().equals(existing.getId());
+            if(!sameId &&
+            existing.getName().equalsIgnoreCase(hospital.getName().trim())&&
+                    existing.getCity().equalsIgnoreCase(hospital.getCity().trim())){
+                throw new IllegalArgumentException("Eroare: Exista deja un spital cu acest nume in orasul \" + hospital.getCity() + \"!\"");
+            }
+        }
+        if(hospital.getId()!=null && !hospital.getId().trim().isEmpty()){
+            Hospital existing=hospitalRepository.findById(hospital.getId());
+            if(existing!=null){
+                hospital.setDepartments(hospital.getDepartments());
+                hospital.setRooms(hospital.getRooms());
+            }
+        }
         hospitalRepository.save(hospital);
     }
     public Hospital getHospitalById(String id){
@@ -20,7 +49,17 @@ public class HospitalService {
     public List<Hospital> getAllHospital(){
         return hospitalRepository.findAll();
     }
-    public void deleteHospital(String id){
+    public void deleteHospital(String id) {
+        for (Department d : departmentRepository.findAll()) {
+            if (id.equals(d.getHospitalId())) {
+                throw new IllegalArgumentException("Eroare: Nu poti sterge spitalul deoarece are departamente asociate!");
+            }
+        }
+        for (Room r : roomRepository.findAll()) {
+            if (id.equals(r.getHospitalId())) {
+                throw new IllegalArgumentException("Eroare: Nu poti sterge spitalul deoarece are camere asociate!");
+            }
+        }
         hospitalRepository.delete(id);
     }
 }
