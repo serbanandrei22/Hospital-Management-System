@@ -20,20 +20,20 @@ public class Appointment implements HasId {
     @Column(length=50)
     private String id;
 
-    @Column(name="departmentId")
+    @Column(name="department_id")
     private String departmentId;
 
-    @Column(name="patientId")
+    @Column(name="patient_id")
     private String patientId;
 
-    @Column(name="admissionDate")
+    @Column(name="admission_date")
     private LocalDate admissionDate;
 
     @Enumerated(EnumType.STRING)
     private AppointmentStatus status;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name="appointmentmedicallstaff",joinColumns = @JoinColumn(name="appointmentId"))
+    @CollectionTable(name="appointment_medicall_staff",joinColumns = @JoinColumn(name="appointment_id"))
     @Column(name="staff_id")
     private List<String> medicalStaff;
 

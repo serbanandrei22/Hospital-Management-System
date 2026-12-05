@@ -1,12 +1,34 @@
 package com.example.hospital.model;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
+
+@Entity
+@Table(name="hospitals")
 public class Hospital implements HasId {
+
+    @Id
+    @Column(length = 50)
     private String id;
+
     private String name;
     private String city;
+
+    @Column(name = "emergency_hotline")
     private String emergencyHotline;//adaugata in plus
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "hospital_departments", joinColumns = @JoinColumn(name = "hospital_id"))
+    @Column(name = "department_id")
     private List<String> departments;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "hospital_rooms", joinColumns = @JoinColumn(name = "hospital_id"))
+    @Column(name = "room_id")
     private List<String> rooms;
 
     public Hospital() {

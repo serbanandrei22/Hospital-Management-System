@@ -1,8 +1,19 @@
 package com.example.hospital.model;
 
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name="departments")
 public class Department implements HasId {
+
+    @Id
+    @Column(length=50)
     private String id;
+
     private String name;
+
+    @Column(name="hospital_id")
     private String hospitalId;
 
     public Department(){}
