@@ -2,15 +2,22 @@ package com.example.hospital.model;
 import java.util.ArrayList;
 import java.util.List;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+
 @MappedSuperclass
 public abstract class MedicalStaff implements HasId {
     @Id
     @Column(length = 50)
     private String id;
+
+    @NotBlank(message = "Numele este obligatoriu")
+    @Size(min = 3, max = 100, message = "Numele trebuie sa aiba intre 3 si 100 de caractere")
     private String name;
     @ElementCollection(fetch = FetchType.EAGER)
     @Column(name = "appointment_id")
     private List<String> appointments;
+
+    @NotBlank(message = "Departamentul este obligatoriu")
     @Column(name = "department_id")
     private String departmentId;
     public MedicalStaff(){

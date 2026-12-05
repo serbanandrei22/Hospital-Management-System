@@ -1,5 +1,6 @@
 package com.example.hospital.model;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "medical_staff_appointments")
@@ -7,8 +8,12 @@ public class MedicalStaffAppointment implements HasId {
     @Id
     @Column(length = 50)
     private String id;
+
+    @NotBlank(message = "Programarea este obligatorie")
     @Column(name = "appointment_id")
     private String appointmentId;
+
+    @NotBlank(message = "Personalul medical este obligatoriu")
     @Column(name = "medical_staff_id")
     private String medicalStaffId;
 

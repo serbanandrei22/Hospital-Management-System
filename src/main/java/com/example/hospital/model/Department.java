@@ -1,8 +1,24 @@
 package com.example.hospital.model;
 
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.*;
+
+@Entity
+@Table(name="departments")
 public class Department implements HasId {
+
+    @Id
+    @Column(length=50)
     private String id;
+
+    @NotBlank(message = "Numele departamentului este obligatoriu")
+    @Size(min=2,max=80,message = "Numele departamentului trebuie sa aiba intre 2 si 80 caractere")
     private String name;
+
+    @NotBlank(message = "Selectarea unui spital este obligatorie")
+    @Column(name="hospital_id")
     private String hospitalId;
 
     public Department(){}

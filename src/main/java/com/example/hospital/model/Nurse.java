@@ -1,5 +1,6 @@
 package com.example.hospital.model;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "nurses")
@@ -9,6 +10,8 @@ public class Nurse extends MedicalStaff {
         REGISTERED_NURSE,
         PRACTICAL_NURSE
     }
+
+    @NotNull(message = "Nivelul de calificare este obligatoriu")
     @Enumerated(EnumType.STRING)
     @Column(name = "qualification_level")
     private QualificationLevel qualificationLevel;

@@ -1,6 +1,7 @@
 package com.example.hospital.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 
 import java.time.LocalDate;
@@ -20,20 +21,24 @@ public class Appointment implements HasId {
     @Column(length=50)
     private String id;
 
-    @Column(name="departmentId")
+    @NotBlank(message = "Departamentul este obligatoriu")
+    @Column(name="department_id")
     private String departmentId;
 
-    @Column(name="patientId")
+    @NotBlank(message = "Pacientul este obligatoriu")
+    @Column(name="patient_id")
     private String patientId;
 
-    @Column(name="admissionDate")
+    @NotNull(message = "Data programarii este obligatorie")
+    @Column(name="admission_date")
     private LocalDate admissionDate;
 
+    @NotNull(message = "Statusul programarii este obligatoriu")
     @Enumerated(EnumType.STRING)
     private AppointmentStatus status;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name="appointmentmedicallstaff",joinColumns = @JoinColumn(name="appointmentId"))
+    @CollectionTable(name="appointment_medicall_staff",joinColumns = @JoinColumn(name="appointment_id"))
     @Column(name="staff_id")
     private List<String> medicalStaff;
 
