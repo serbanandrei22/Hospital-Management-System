@@ -1,14 +1,24 @@
 package com.example.hospital.model;
-
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "patients")
 public class Patient implements HasId {
+    @Id
+    @Column(length = 50)
     private String id;
+
     private String name;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "patient_appointments", joinColumns = @JoinColumn(name = "patient_id"))
+    @Column(name = "appointment_id")
     private List<String> appointments;
 
     private String email;
+    @Column(name = "phone_number")
     private String phoneNumber;
 
     public Patient() {

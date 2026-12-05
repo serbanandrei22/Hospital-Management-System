@@ -1,22 +1,34 @@
 package com.example.hospital.model;
-
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
-
+@Entity
+@Table(name = "rooms")
 public class Room implements HasId {
     public enum RoomStatus{
         AVAILABLE,
         OCCUPIED
     }
-
+    @Id
+    @Column(length = 50)
     private String id;
+
+    @Column(name = "hospital_id")
     private String hospitalId;
+
+
     private double capacity;
     private String number;
+
+    @Enumerated(EnumType.STRING)
     private RoomStatus status;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "room_appointments", joinColumns = @JoinColumn(name = "room_id"))
+    @Column(name = "appointment_id")
     private List<String> appointments;
 
-
+    @Column(name = "floor_number")
     private int floorNumber;
 
     public Room() {
