@@ -1,0 +1,52 @@
+[
+  {
+    "id": "1",
+    "appointmentId": "1",
+    "medicalStaffId": "1"
+  },
+  {
+    "id": "2",
+    "appointmentId": "2",
+    "medicalStaffId": "2"
+  },
+  {
+    "id": "3",
+    "appointmentId": "3",
+    "medicalStaffId": "3"
+  },
+  {
+    "id": "4",
+    "appointmentId": "4",
+    "medicalStaffId": "4"
+  },
+  {
+    "id": "5",
+    "appointmentId": "5",
+    "medicalStaffId": "5"
+  },
+  {
+    "id": "6",
+    "appointmentId": "6",
+    "medicalStaffId": "6"
+  },
+  {
+    "id": "7",
+    "appointmentId": "7",
+    "medicalStaffId": "7"
+  },
+  {
+    "id": "8",
+    "appointmentId": "8",
+    "medicalStaffId": "8"
+  },
+  {
+    "id": "9",
+    "appointmentId": "9",
+    "medicalStaffId": "9"
+  },
+  {
+    "id": "10",
+    "appointmentId": "10",
+    "medicalStaffId": "10"
+  }
+]

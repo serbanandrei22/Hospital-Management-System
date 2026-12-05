@@ -5,18 +5,22 @@
 </head>
 <body>
 <h1>Add/Edit Hospital</h1>
+<div th:if="${errorMessage}" th:text="${errorMessage}" style="color: red; font-weight: bold; margin-bottom: 15px;"></div>
 <form th:action="@{/hospital}" th:object="${hospital}" method="post">
     <label>Hospital ID:</label>
-    <input type="text" th:field="*{id}" placeholder="Leave blank for auto-generation"/><br><br>
+    <input type="text" th:field="*{id}" th:readonly="${hospital.id != null}" placeholder="Leave blank for auto-generation"/><br><br>
 
     <label>Hospital Name:</label>
-    <input type="text" th:field="*{name}" required/><br><br>
+    <input type="text" th:field="*{name}"/>
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span><br><br>
 
     <label>City:</label>
-    <input type="text" th:field="*{city}"/><br><br>
+    <input type="text" th:field="*{city}"/>
+    <span th:if="${#fields.hasErrors('city')}" th:errors="*{city}" style="color: red;"></span><br><br>
 
     <label>Emergency Hotline:</label>
-    <input type="text" th:field="*{emergencyHotline}"/><br><br>
+    <input type="text" th:field="*{emergencyHotline}"/>
+    <span th:if="${#fields.hasErrors('emergencyHotline')}" th:errors="*{emergencyHotline}" style="color: red;"></span><br><br>
 
     <button type="submit">Save</button>
 </form>
