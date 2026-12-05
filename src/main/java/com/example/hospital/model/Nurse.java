@@ -1,11 +1,16 @@
 package com.example.hospital.model;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "nurses")
 public class Nurse extends MedicalStaff {
 
     public enum QualificationLevel {
         REGISTERED_NURSE,
         PRACTICAL_NURSE
     }
+    @Enumerated(EnumType.STRING)
+    @Column(name = "qualification_level")
     private QualificationLevel qualificationLevel;
 
     public Nurse(){

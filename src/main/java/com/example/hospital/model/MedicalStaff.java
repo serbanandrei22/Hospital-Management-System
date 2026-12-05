@@ -1,11 +1,17 @@
 package com.example.hospital.model;
 import java.util.ArrayList;
 import java.util.List;
-
+import jakarta.persistence.*;
+@MappedSuperclass
 public abstract class MedicalStaff implements HasId {
+    @Id
+    @Column(length = 50)
     private String id;
     private String name;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Column(name = "appointment_id")
     private List<String> appointments;
+    @Column(name = "department_id")
     private String departmentId;
     public MedicalStaff(){
         this.appointments=new ArrayList<>();
