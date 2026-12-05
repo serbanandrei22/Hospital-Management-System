@@ -3,6 +3,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,9 +16,16 @@ public class Hospital implements HasId {
     @Column(length = 50)
     private String id;
 
+    @NotBlank(message = "Numele spitalului este obligatoriu")
+    @Size(min = 3, max = 100, message = "Numele trebuie sa aiba intre 3 si 100 de caractere")
     private String name;
+
+    @NotBlank(message = "Orasul este obligatoriu")
+    @Size(min=2,max=50,message = "Orasul trebuie sa aiba intre 2 si 50 caractere")
     private String city;
 
+    @NotBlank(message = "Numarul de urgenta este obligatoriu")
+    @Pattern(regexp = "^[0-9+\\-\\s]{6,20}$", message = "Format invalid pentru numarul de urgenta")
     @Column(name = "emergency_hotline")
     private String emergencyHotline;//adaugata in plus
 

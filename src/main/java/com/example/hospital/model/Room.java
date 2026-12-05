@@ -1,5 +1,7 @@
 package com.example.hospital.model;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+
 import java.util.ArrayList;
 import java.util.List;
 @Entity
@@ -13,13 +15,20 @@ public class Room implements HasId {
     @Column(length = 50)
     private String id;
 
+
+    @NotBlank(message = "Selectarea unui spital este obligatorie")
     @Column(name = "hospital_id")
     private String hospitalId;
 
-
+    @Positive(message = "Capacitatea camerei trebuie sa fie un numar pozitiv")
+    @Max(value = 20, message = "Capacitatea maxima este de 20 de paturi")
     private double capacity;
+
+    @NotBlank(message = "Numarul camerei este obligatoriu")
+    @Size(max = 20, message = "Numarul camerei poate avea maxim 20 de caractere")
     private String number;
 
+    @NotNull(message = "Statusul camerei este obligatoriu")
     @Enumerated(EnumType.STRING)
     private RoomStatus status;
 
@@ -28,6 +37,9 @@ public class Room implements HasId {
     @Column(name = "appointment_id")
     private List<String> appointments;
 
+
+    @Min(value = 0, message = "Etajul nu poate fi negativ")
+    @Max(value = 50, message = "Etajul nu poate depasi 50")
     @Column(name = "floor_number")
     private int floorNumber;
 

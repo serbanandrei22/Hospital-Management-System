@@ -1,5 +1,7 @@
 package com.example.hospital.model;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,6 +12,9 @@ public class Patient implements HasId {
     @Column(length = 50)
     private String id;
 
+
+    @NotBlank(message = "Numele pacientului este obligatoriu")
+    @Size(min = 3, max = 100, message = "Numele trebuie sa aiba intre 3 si 100 de caractere")
     private String name;
 
     @ElementCollection(fetch = FetchType.EAGER)
@@ -17,7 +22,12 @@ public class Patient implements HasId {
     @Column(name = "appointment_id")
     private List<String> appointments;
 
+    @NotBlank(message = "Email-ul este obligatoriu")
+    @Email(message = "Adresa de email nu este valida")
     private String email;
+
+    @NotBlank(message = "Numarul de telefon este obligatoriu")
+    @Pattern(regexp = "^[0-9+\\-\\s]{10,15}$", message = "Numarul de telefon trebuie sa aiba 10-15 cifre")
     @Column(name = "phone_number")
     private String phoneNumber;
 
