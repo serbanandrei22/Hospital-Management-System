@@ -1,7 +1,11 @@
 package com.example.hospital.controller;
 
+import com.example.hospital.model.Department;
 import com.example.hospital.model.Hospital;
+import com.example.hospital.model.Room;
+import com.example.hospital.service.DepartmentService;
 import com.example.hospital.service.HospitalService;
+import com.example.hospital.service.RoomService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,13 +13,20 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Controller
 @RequestMapping("/hospital")
 public class HospitalController {
     private final HospitalService hospitalService;
+    private final DepartmentService departmentService;
+    private final RoomService roomService;
 
-    public HospitalController(HospitalService hospitalService) {
+    public HospitalController(HospitalService hospitalService, DepartmentService departmentService, RoomService roomService) {
         this.hospitalService = hospitalService;
+        this.departmentService = departmentService;
+        this.roomService = roomService;
     }
 
     @GetMapping
@@ -50,9 +61,29 @@ public class HospitalController {
     public String showHospitalDetails(@PathVariable String id, Model model) {
         Hospital hospital = hospitalService.getHospitalById(id);
         if (hospital == null) return "redirect:/hospital";
+
+        List<Department> hospitalDepartments = new ArrayList<>();
+        for (Department d : departmentService.getAllDepartments()) {
+            if (id.equals(d.getHospitalId()) ||
+                    (hospital.getDepartments() != null && hospital.getDepartments().contains(d.getId()))) {
+                hospitalDepartments.add(d);
+            }
+        }
+
+        List<Room> hospitalRooms = new ArrayList<>();
+        for (Room r : roomService.getAllRooms()) {
+            if (id.equals(r.getHospitalId()) ||
+                    (hospital.getRooms() != null && hospital.getRooms().contains(r.getId()))) {
+                hospitalRooms.add(r);
+            }
+        }
+
         model.addAttribute("hospital", hospital);
+        model.addAttribute("departments", hospitalDepartments);
+        model.addAttribute("rooms", hospitalRooms);
         return "hospital/details";
     }
+
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Hospital hospital = hospitalService.getHospitalById(id);

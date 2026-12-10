@@ -8,10 +8,56 @@
 
 <div>
     <p><strong>Hospital ID:</strong> <span th:text="${hospital.id}"></span></p>
-    <p><strong>Hospital Name:</strong> <span th:text="${hospital.name}"></span></p>
+    <p><strong>Name:</strong> <span th:text="${hospital.name}"></span></p>
     <p><strong>City:</strong> <span th:text="${hospital.city}"></span></p>
     <p><strong>Emergency Hotline:</strong> <span th:text="${hospital.emergencyHotline}"></span></p>
+    <p><strong>Total Departments:</strong> <span th:text="${#lists.size(departments)}"></span></p>
+    <p><strong>Total Rooms:</strong> <span th:text="${#lists.size(rooms)}"></span></p>
 </div>
+
+<h3>Departments</h3>
+<p th:if="${#lists.isEmpty(departments)}">No departments in this hospital.</p>
+<table border="1" th:if="${!#lists.isEmpty(departments)}">
+    <thead>
+    <tr>
+        <th>Department ID</th>
+        <th>Name</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="d : ${departments}">
+        <td th:text="${d.id}"></td>
+        <td th:text="${d.name}"></td>
+        <td><a th:href="@{/department/{id}(id=${d.id})}">View Department</a></td>
+    </tr>
+    </tbody>
+</table>
+
+<h3>Rooms</h3>
+<p th:if="${#lists.isEmpty(rooms)}">No rooms in this hospital.</p>
+<table border="1" th:if="${!#lists.isEmpty(rooms)}">
+    <thead>
+    <tr>
+        <th>Room ID</th>
+        <th>Room Number</th>
+        <th>Floor</th>
+        <th>Capacity</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="r : ${rooms}">
+        <td th:text="${r.id}"></td>
+        <td th:text="${r.number}"></td>
+        <td th:text="${r.floorNumber}"></td>
+        <td th:text="${r.capacity}"></td>
+        <td th:text="${r.status}"></td>
+        <td><a th:href="@{/room/{id}(id=${r.id})}">View Room</a></td>
+    </tr>
+    </tbody>
+</table>
 
 <br>
 <a th:href="@{/hospital/{id}/edit(id=${hospital.id})}">Edit</a> |
