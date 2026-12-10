@@ -11,8 +11,33 @@
     <p><strong>Name:</strong> <span th:text="${patient.name}"></span></p>
     <p><strong>Email:</strong> <span th:text="${patient.email}"></span></p>
     <p><strong>Phone Number:</strong> <span th:text="${patient.phoneNumber}"></span></p>
-    <p><strong>Appointments:</strong> <span th:text="${patient.appointments}"></span></p>
+    <p><strong>Total Appointments:</strong> <span th:text="${#lists.size(appointments)}"></span></p>
 </div>
+
+<h3>Appointments List</h3>
+<p th:if="${#lists.isEmpty(appointments)}">No appointments found for this patient.</p>
+<table border="1" th:if="${!#lists.isEmpty(appointments)}">
+    <thead>
+    <tr>
+        <th>Appointment ID</th>
+        <th>Department ID</th>
+        <th>Admission Date</th>
+        <th>Status</th>
+        <th>Medical Staff IDs</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="app : ${appointments}">
+        <td th:text="${app.id}"></td>
+        <td th:text="${app.departmentId}"></td>
+        <td th:text="${app.admissionDate}"></td>
+        <td th:text="${app.status}"></td>
+        <td th:text="${app.medicalStaff}"></td>
+        <td><a th:href="@{/appointment/{id}(id=${app.id})}">View Appointment</a></td>
+    </tr>
+    </tbody>
+</table>
 
 <br>
 <a th:href="@{/patient/{id}/edit(id=${patient.id})}">Edit</a> |
