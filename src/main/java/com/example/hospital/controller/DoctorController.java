@@ -1,6 +1,10 @@
 package com.example.hospital.controller;
 
+import com.example.hospital.model.Appointment;
+import com.example.hospital.model.Department;
 import com.example.hospital.model.Doctor;
+import com.example.hospital.service.AppointmentService;
+import com.example.hospital.service.DepartmentService;
 import com.example.hospital.service.DoctorService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -9,13 +13,20 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Controller
 @RequestMapping("/doctor")
 public class DoctorController {
     private final DoctorService doctorService;
+    private final DepartmentService departmentService;
+    private final AppointmentService appointmentService;
 
-    public DoctorController(DoctorService doctorService) {
+    public DoctorController(DoctorService doctorService, DepartmentService departmentService, AppointmentService appointmentService) {
         this.doctorService = doctorService;
+        this.departmentService = departmentService;
+        this.appointmentService = appointmentService;
     }
 
     @GetMapping
@@ -45,13 +56,28 @@ public class DoctorController {
             return "doctor/form";
         }
     }
+
     @GetMapping("/{id}")
     public String showDoctorDetails(@PathVariable String id, Model model) {
         Doctor doctor = doctorService.getDoctorById(id);
         if (doctor == null) return "redirect:/doctor";
+
+        Department department = departmentService.getDepartmentById(doctor.getDepartmentId());
+
+        List<Appointment> doctorAppointments = new ArrayList<>();
+        for (Appointment app : appointmentService.getAllAppointments()) {
+            if ((app.getMedicalStaff() != null && app.getMedicalStaff().contains(id)) ||
+                    (doctor.getAppointments() != null && doctor.getAppointments().contains(app.getId()))) {
+                doctorAppointments.add(app);
+            }
+        }
+
         model.addAttribute("doctor", doctor);
+        model.addAttribute("department", department);
+        model.addAttribute("appointments", doctorAppointments);
         return "doctor/details";
     }
+
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Doctor doctor = doctorService.getDoctorById(id);

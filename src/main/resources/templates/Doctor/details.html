@@ -1,20 +1,57 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Doctor Details</title>
+    <title>Room Details</title>
 </head>
 <body>
-<h1>Doctor Details</h1>
+<h1>Room Details</h1>
 
 <div>
-    <p><strong>Doctor ID:</strong> <span th:text="${doctor.id}"></span></p>
-    <p><strong>Doctor Name:</strong> <span th:text="${doctor.name}"></span></p>
-    <p><strong>Department ID:</strong> <span th:text="${doctor.departmentId}"></span></p>
-    <p><strong>License Number:</strong> <span th:text="${doctor.licenseNumber}"></span></p>
+    <p><strong>Room ID:</strong> <span th:text="${room.id}"></span></p>
+    <p><strong>Room Number:</strong> <span th:text="${room.number}"></span></p>
+    <p><strong>Floor Number:</strong> <span th:text="${room.floorNumber}"></span></p>
+    <p><strong>Capacity:</strong> <span th:text="${room.capacity}"></span></p>
+    <p><strong>Status:</strong> <span th:text="${room.status}"></span></p>
+    <p><strong>Total Appointments:</strong> <span th:text="${#lists.size(appointments)}"></span></p>
 </div>
 
+<h3>Hospital Details</h3>
+<div th:if="${hospital != null}">
+    <p><strong>Hospital ID:</strong> <span th:text="${hospital.id}"></span></p>
+    <p><strong>Hospital Name:</strong> <span th:text="${hospital.name}"></span></p>
+    <p><strong>City:</strong> <span th:text="${hospital.city}"></span></p>
+    <p><strong>Emergency Hotline:</strong> <span th:text="${hospital.emergencyHotline}"></span></p>
+    <a th:href="@{/hospital/{id}(id=${hospital.id})}">View Hospital Details</a>
+</div>
+<p th:if="${hospital == null}">Hospital ID: <span th:text="${room.hospitalId}"></span> (Details not found)</p>
+
+<h3>Room Appointments</h3>
+<p th:if="${#lists.isEmpty(appointments)}">No appointments in this room.</p>
+<table border="1" th:if="${!#lists.isEmpty(appointments)}">
+    <thead>
+    <tr>
+        <th>Appointment ID</th>
+        <th>Patient ID</th>
+        <th>Department ID</th>
+        <th>Admission Date</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="app : ${appointments}">
+        <td th:text="${app.id}"></td>
+        <td th:text="${app.patientId}"></td>
+        <td th:text="${app.departmentId}"></td>
+        <td th:text="${app.admissionDate}"></td>
+        <td th:text="${app.status}"></td>
+        <td><a th:href="@{/appointment/{id}(id=${app.id})}">View Appointment</a></td>
+    </tr>
+    </tbody>
+</table>
+
 <br>
-<a th:href="@{/doctor/{id}/edit(id=${doctor.id})}">Edit</a> |
-<a th:href="@{/doctor}">Back to List</a>
+<a th:href="@{/room/{id}/edit(id=${room.id})}">Edit</a> |
+<a th:href="@{/room}">Back to List</a>
 </body>
-</html>>
+</html>
