@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Select Storage Profile</title>
+</head>
+<body>
+<h1>Select Storage Profile</h1>
+<p>Active profile: <strong th:text="${currentMode}"></strong></p>
+
+<form th:action="@{/select-storage}" method="post">
+    <button type="submit" name="mode" value="memory">In-Memory (RAM)</button>
+    <button type="submit" name="mode" value="file">File (JSON)</button>
+    <button type="submit" name="mode" value="mysql">MySQL Database</button>
+</form>
+
+<br>
+<a th:href="@{/patient}">Patients</a> |
+<a th:href="@{/hospital}">Hospitals</a> |
+<a th:href="@{/department}">Departments</a> |
+<a th:href="@{/room}">Rooms</a> |
+<a th:href="@{/doctor}">Doctors</a> |
+<a th:href="@{/nurse}">Nurses</a> |
+<a th:href="@{/appointment}">Appointments</a>
+</body>
+</html>
