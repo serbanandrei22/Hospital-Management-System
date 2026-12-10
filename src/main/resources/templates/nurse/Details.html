@@ -9,9 +9,43 @@
 <div>
     <p><strong>Nurse ID:</strong> <span th:text="${nurse.id}"></span></p>
     <p><strong>Name:</strong> <span th:text="${nurse.name}"></span></p>
-    <p><strong>Department ID:</strong> <span th:text="${nurse.departmentId}"></span></p>
     <p><strong>Qualification Level:</strong> <span th:text="${nurse.qualificationLevel}"></span></p>
+    <p><strong>Total Appointments:</strong> <span th:text="${#lists.size(appointments)}"></span></p>
 </div>
+
+<h3>Department Details</h3>
+<div th:if="${department != null}">
+    <p><strong>Department ID:</strong> <span th:text="${department.id}"></span></p>
+    <p><strong>Department Name:</strong> <span th:text="${department.name}"></span></p>
+    <p><strong>Hospital ID:</strong> <span th:text="${department.hospitalId}"></span></p>
+    <a th:href="@{/department/{id}(id=${department.id})}">View Department Details</a>
+</div>
+<p th:if="${department == null}">Department ID: <span th:text="${nurse.departmentId}"></span> (Details not found)</p>
+
+<h3>Appointments List</h3>
+<p th:if="${#lists.isEmpty(appointments)}">No appointments found for this nurse.</p>
+<table border="1" th:if="${!#lists.isEmpty(appointments)}">
+    <thead>
+    <tr>
+        <th>Appointment ID</th>
+        <th>Patient ID</th>
+        <th>Department ID</th>
+        <th>Admission Date</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="app : ${appointments}">
+        <td th:text="${app.id}"></td>
+        <td th:text="${app.patientId}"></td>
+        <td th:text="${app.departmentId}"></td>
+        <td th:text="${app.admissionDate}"></td>
+        <td th:text="${app.status}"></td>
+        <td><a th:href="@{/appointment/{id}(id=${app.id})}">View Appointment</a></td>
+    </tr>
+    </tbody>
+</table>
 
 <br>
 <a th:href="@{/nurse/{id}/edit(id=${nurse.id})}">Edit</a> |
