@@ -2,36 +2,91 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Nurses List</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<h1>All Nurses</h1>
-<a th:href="@{/nurse/new}">Add a New Nurse</a>
-<br><br>
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Department ID</th>
-        <th>Qualification Level</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="n : ${nurses}">
-        <td th:text="${n.id}"></td>
-        <td th:text="${n.name}"></td>
-        <td th:text="${n.departmentId}"></td>
-        <td th:text="${n.qualificationLevel}"></td>
-        <td>
-            <a th:href="@{/nurse/{id}(id=${n.id})}">Details</a> |
-            <a th:href="@{/nurse/{id}/edit(id=${n.id})}">Edit</a> |
-            <form th:action="@{'/nurse/' + ${n.id} + '/delete'}" method="post" style="display:inline;">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+<nav>
+    <a th:href="@{/select-storage}" style="background:#e67e22; padding:4px 10px; border-radius:4px;">Switch Profile</a>
+    <a th:href="@{/hospital}">Hospitals</a>
+    <a th:href="@{/department}">Departments</a>
+    <a th:href="@{/room}">Rooms</a>
+    <a th:href="@{/doctor}">Doctors</a>
+    <a th:href="@{/nurse}">Nurses</a>
+    <a th:href="@{/patient}">Patients</a>
+    <a th:href="@{/appointment}">Appointments</a>
+</nav>
+<div class="container">
+    <h1>All Nurses</h1>
+    <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+    <p><a class="btn btn-primary" th:href="@{/nurse/new}">Add a New Nurse</a></p>
+
+    <form class="filter-box" th:action="@{/nurse}" method="get">
+        <label>Name:
+            <input type="text" name="name" th:value="${name}" placeholder="Search name...">
+        </label>
+        <label>Qualification Level:
+            <select name="qualificationLevel">
+                <option value="">-- All Levels --</option>
+                <option th:each="lvl : ${levels}" th:value="${lvl}" th:text="${lvl}" th:selected="${qualificationLevel == lvl}"></option>
+            </select>
+        </label>
+        <label>Department:
+            <select name="departmentId">
+                <option value="">-- All Departments --</option>
+                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${departmentId == d.id}"></option>
+            </select>
+        </label>
+        <label>Sort By:
+            <select name="sortField">
+                <option value="name" th:selected="${sortField == 'name'}">Name</option>
+                <option value="qualificationLevel" th:selected="${sortField == 'qualificationLevel'}">Qualification Level</option>
+                <option value="departmentId" th:selected="${sortField == 'departmentId'}">Department ID</option>
+            </select>
+        </label>
+        <label>Order:
+            <select name="sortDir">
+                <option value="asc" th:selected="${sortDir == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
+            </select>
+        </label>
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-secondary" th:href="@{/nurse}">Reset</a>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>
+                <a th:href="@{/nurse(name=${name}, qualificationLevel=${qualificationLevel}, departmentId=${departmentId}, sortField='name', sortDir=${sortField == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                    Name <span th:if="${sortField == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>Department ID</th>
+            <th>
+                <a th:href="@{/nurse(name=${name}, qualificationLevel=${qualificationLevel}, departmentId=${departmentId}, sortField='qualificationLevel', sortDir=${sortField == 'qualificationLevel' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                    Qualification Level <span th:if="${sortField == 'qualificationLevel'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="n : ${nurses}">
+            <td th:text="${n.id}"></td>
+            <td th:text="${n.name}"></td>
+            <td th:text="${n.departmentId}"></td>
+            <td th:text="${n.qualificationLevel}"></td>
+            <td>
+                <a th:href="@{/nurse/{id}(id=${n.id})}">Details</a> |
+                <a th:href="@{/nurse/{id}/edit(id=${n.id})}">Edit</a> |
+                <form th:action="@{'/nurse/' + ${n.id} + '/delete'}" method="post" style="display:inline;">
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 </body>
 </html>

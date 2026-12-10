@@ -2,43 +2,87 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Patients List</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<h1>All Patients</h1>
+<nav>
+    <a th:href="@{/select-storage}" style="background:#e67e22; padding:4px 10px; border-radius:4px;">Switch Profile</a>
+    <a th:href="@{/hospital}">Hospitals</a>
+    <a th:href="@{/department}">Departments</a>
+    <a th:href="@{/room}">Rooms</a>
+    <a th:href="@{/doctor}">Doctors</a>
+    <a th:href="@{/nurse}">Nurses</a>
+    <a th:href="@{/patient}">Patients</a>
+    <a th:href="@{/appointment}">Appointments</a>
+</nav>
+<div class="container">
+    <h1>All Patients</h1>
 
-<div th:if="${errorMessage}" th:text="${errorMessage}" style="color: red; font-weight: bold; margin-bottom: 15px;"></div>
-<div th:if="${successMessage}" th:text="${successMessage}" style="color: green; font-weight: bold; margin-bottom: 15px;"></div>
+    <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+    <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
 
-<a th:href="@{/patient/new}">Add a New Patient</a>
-<br><br>
+    <p><a class="btn btn-primary" th:href="@{/patient/new}">Add a New Patient</a></p>
 
-<table border="1">
-    <thead>
-    <tr>
-        <th>Patient ID</th>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Phone Number</th>
-        <th>Appointments</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="p : ${patients}">
-        <td th:text="${p.id}"></td>
-        <td th:text="${p.name}"></td>
-        <td th:text="${p.email}"></td>
-        <td th:text="${p.phoneNumber}"></td>
-        <td th:text="${p.appointments}"></td>
-        <td>
-            <a th:href="@{/patient/{id}(id=${p.id})}">Details</a> |
-            <a th:href="@{/patient/{id}/edit(id=${p.id})}">Edit</a> |
-            <form th:action="@{'/patient/' + ${p.id} + '/delete'}" method="post" style="display:inline;">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+    <form class="filter-box" th:action="@{/patient}" method="get">
+        <label>Name:
+            <input type="text" name="name" th:value="${name}" placeholder="Search name...">
+        </label>
+        <label>Email:
+            <input type="text" name="email" th:value="${email}" placeholder="Search email...">
+        </label>
+        <label>Sort By:
+            <select name="sortField">
+                <option value="name" th:selected="${sortField == 'name'}">Name</option>
+                <option value="email" th:selected="${sortField == 'email'}">Email</option>
+                <option value="phoneNumber" th:selected="${sortField == 'phoneNumber'}">Phone Number</option>
+            </select>
+        </label>
+        <label>Order:
+            <select name="sortDir">
+                <option value="asc" th:selected="${sortDir == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
+            </select>
+        </label>
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-secondary" th:href="@{/patient}">Reset</a>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Patient ID</th>
+            <th>
+                <a th:href="@{/patient(name=${name}, email=${email}, sortField='name', sortDir=${sortField == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                    Name <span th:if="${sortField == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/patient(name=${name}, email=${email}, sortField='email', sortDir=${sortField == 'email' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                    Email <span th:if="${sortField == 'email'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>Phone Number</th>
+            <th>Appointments</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${patients}">
+            <td th:text="${p.id}"></td>
+            <td th:text="${p.name}"></td>
+            <td th:text="${p.email}"></td>
+            <td th:text="${p.phoneNumber}"></td>
+            <td th:text="${p.appointments}"></td>
+            <td>
+                <a th:href="@{/patient/{id}(id=${p.id})}">Details</a> |
+                <a th:href="@{/patient/{id}/edit(id=${p.id})}">Edit</a> |
+                <form th:action="@{'/patient/' + ${p.id} + '/delete'}" method="post" style="display:inline;">
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 </body>
 </html>

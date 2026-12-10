@@ -1,39 +1,104 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><title>Rooms List</title></head>
+<head>
+    <title>Rooms List</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
-<h1>All Rooms</h1>
-<a th:href="@{/room/new}">Add a New Room</a>
-<br><br>
-<table border="1">
-    <thead>
-    <tr>
-        <th>Room ID</th>
-        <th>Number</th>
-        <th>Hospital ID</th>
-        <th>Floor</th>
-        <th>Capacity</th>
-        <th>Status</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="r : ${rooms}">
-        <td th:text="${r.id}"></td>
-        <td th:text="${r.number}"></td>
-        <td th:text="${r.hospitalId}"></td>
-        <td th:text="${r.floorNumber}"></td>
-        <td th:text="${r.capacity}"></td>
-        <td th:text="${r.status}"></td>
-        <td>
-            <a th:href="@{/room/{id}(id=${r.id})}">Details</a> |
-            <a th:href="@{/room/{id}/edit(id=${r.id})}">Edit</a> |
-            <form th:action="@{'/room/' + ${r.id} + '/delete'}" method="post" style="display:inline;">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+<nav>
+    <a th:href="@{/select-storage}" style="background:#e67e22; padding:4px 10px; border-radius:4px;">Switch Profile</a>
+    <a th:href="@{/hospital}">Hospitals</a>
+    <a th:href="@{/department}">Departments</a>
+    <a th:href="@{/room}">Rooms</a>
+    <a th:href="@{/doctor}">Doctors</a>
+    <a th:href="@{/nurse}">Nurses</a>
+    <a th:href="@{/patient}">Patients</a>
+    <a th:href="@{/appointment}">Appointments</a>
+</nav>
+<div class="container">
+    <h1>All Rooms</h1>
+    <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+    <p><a class="btn btn-primary" th:href="@{/room/new}">Add a New Room</a></p>
+
+    <form class="filter-box" th:action="@{/room}" method="get">
+        <label>Number:
+            <input type="text" name="number" th:value="${number}" placeholder="e.g. 101">
+        </label>
+        <label>Status:
+            <select name="status">
+                <option value="">-- All --</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${status == s}"></option>
+            </select>
+        </label>
+        <label>Hospital:
+            <select name="hospitalId">
+                <option value="">-- All --</option>
+                <option th:each="h : ${hospitals}" th:value="${h.id}" th:text="${h.name}" th:selected="${hospitalId == h.id}"></option>
+            </select>
+        </label>
+        <label>Min Capacity:
+            <input type="number" step="0.5" name="minCapacity" th:value="${minCapacity}">
+        </label>
+        <label>Sort By:
+            <select name="sortField">
+                <option value="number" th:selected="${sortField == 'number'}">Number</option>
+                <option value="floorNumber" th:selected="${sortField == 'floorNumber'}">Floor</option>
+                <option value="capacity" th:selected="${sortField == 'capacity'}">Capacity</option>
+                <option value="status" th:selected="${sortField == 'status'}">Status</option>
+            </select>
+        </label>
+        <label>Order:
+            <select name="sortDir">
+                <option value="asc" th:selected="${sortDir == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
+            </select>
+        </label>
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-secondary" th:href="@{/room}">Reset</a>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Room ID</th>
+            <th>
+                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='number', sortDir=${sortField == 'number' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                    Number <span th:if="${sortField == 'number'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>Hospital ID</th>
+            <th>
+                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='floorNumber', sortDir=${sortField == 'floorNumber' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                    Floor <span th:if="${sortField == 'floorNumber'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='capacity', sortDir=${sortField == 'capacity' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                    Capacity <span th:if="${sortField == 'capacity'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${rooms}">
+            <td th:text="${r.id}"></td>
+            <td th:text="${r.number}"></td>
+            <td th:text="${r.hospitalId}"></td>
+            <td th:text="${r.floorNumber}"></td>
+            <td th:text="${r.capacity}"></td>
+            <td th:text="${r.status}"></td>
+            <td>
+                <a th:href="@{/room/{id}(id=${r.id})}">Details</a> |
+                <a th:href="@{/room/{id}/edit(id=${r.id})}">Edit</a> |
+                <form th:action="@{'/room/' + ${r.id} + '/delete'}" method="post" style="display:inline;">
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 </body>
 </html>

@@ -1,39 +1,97 @@
 <!DOCTYPE html>
-<html xmlns:th="https://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Appointments List</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<h1>All Appointments</h1>
-<a th:href="@{appointment/new}">Add a New Appointment</a>
-<br><br>
-<table border="1">
-    <thead>
-    <tr>
-        <th>Appointment ID</th>
-        <th>Patient ID</th>
-        <th>Department ID</th>
-        <th>Admission Date</th>
-        <th>Status</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="a : ${appointments}">
-        <td th:text="${a.id}"></td>
-        <td th:text="${a.patientId}"></td>
-        <td th:text="${a.departmentId}"></td>
-        <td th:text="${a.admissionDate}"></td>
-        <td th:text="${a.status}"></td>
-        <td>
-            <a th:href="@{/appointment/{id}(id=${a.id})}">Details</a> |
-            <a th:href="@{/appointment/{id}/edit(id=${a.id})}">Edit</a> |
-            <form th:action="@{'/appointment/' + ${a.id} + '/delete'}" method="post" style="display:inline;">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+<nav>
+    <a th:href="@{/select-storage}" style="background:#e67e22; padding:4px 10px; border-radius:4px;">Switch Profile</a>
+    <a th:href="@{/hospital}">Hospitals</a>
+    <a th:href="@{/department}">Departments</a>
+    <a th:href="@{/room}">Rooms</a>
+    <a th:href="@{/doctor}">Doctors</a>
+    <a th:href="@{/nurse}">Nurses</a>
+    <a th:href="@{/patient}">Patients</a>
+    <a th:href="@{/appointment}">Appointments</a>
+</nav>
+<div class="container">
+    <h1>All Appointments</h1>
+    <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+    <p><a class="btn btn-primary" th:href="@{/appointment/new}">Add a New Appointment</a></p>
+
+    <form class="filter-box" th:action="@{/appointment}" method="get">
+        <label>Status:
+            <select name="status">
+                <option value="">-- All --</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${status == s}"></option>
+            </select>
+        </label>
+        <label>Patient:
+            <select name="patientId">
+                <option value="">-- All Patients --</option>
+                <option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.name}" th:selected="${patientId == p.id}"></option>
+            </select>
+        </label>
+        <label>Date From:
+            <input type="date" name="dateFrom" th:value="${dateFrom}">
+        </label>
+        <label>Date To:
+            <input type="date" name="dateTo" th:value="${dateTo}">
+        </label>
+        <label>Sort By:
+            <select name="sortField">
+                <option value="admissionDate" th:selected="${sortField == 'admissionDate'}">Admission Date</option>
+                <option value="status" th:selected="${sortField == 'status'}">Status</option>
+                <option value="patientId" th:selected="${sortField == 'patientId'}">Patient ID</option>
+            </select>
+        </label>
+        <label>Order:
+            <select name="sortDir">
+                <option value="asc" th:selected="${sortDir == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
+            </select>
+        </label>
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-secondary" th:href="@{/appointment}">Reset</a>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Appointment ID</th>
+            <th>Patient ID</th>
+            <th>Department ID</th>
+            <th>
+                <a th:href="@{/appointment(status=${status}, patientId=${patientId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField='admissionDate', sortDir=${sortField == 'admissionDate' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                    Admission Date <span th:if="${sortField == 'admissionDate'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/appointment(status=${status}, patientId=${patientId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField='status', sortDir=${sortField == 'status' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                    Status <span th:if="${sortField == 'status'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${appointments}">
+            <td th:text="${a.id}"></td>
+            <td th:text="${a.patientId}"></td>
+            <td th:text="${a.departmentId}"></td>
+            <td th:text="${a.admissionDate}"></td>
+            <td th:text="${a.status}"></td>
+            <td>
+                <a th:href="@{/appointment/{id}(id=${a.id})}">Details</a> |
+                <a th:href="@{/appointment/{id}/edit(id=${a.id})}">Edit</a> |
+                <form th:action="@{'/appointment/' + ${a.id} + '/delete'}" method="post" style="display:inline;">
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 </body>
 </html>
