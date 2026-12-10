@@ -20,7 +20,6 @@ public class DataInitializer implements CommandLineRunner {
     private final NurseRepository nurseRepository;
     private final PatientRepository patientRepository;
     private final AppointmentRepository appointmentRepository;
-    private final MedicalStaffAppointmentRepository medicalStaffAppointmentRepository;
 
     public DataInitializer(
             StorageContext storageContext,
@@ -30,8 +29,7 @@ public class DataInitializer implements CommandLineRunner {
             DoctorRepository doctorRepository,
             NurseRepository nurseRepository,
             PatientRepository patientRepository,
-            AppointmentRepository appointmentRepository,
-            MedicalStaffAppointmentRepository medicalStaffAppointmentRepository) {
+            AppointmentRepository appointmentRepository) {
         this.storageContext = storageContext;
         this.hospitalRepository = hospitalRepository;
         this.departmentRepository = departmentRepository;
@@ -40,7 +38,6 @@ public class DataInitializer implements CommandLineRunner {
         this.nurseRepository = nurseRepository;
         this.patientRepository = patientRepository;
         this.appointmentRepository = appointmentRepository;
-        this.medicalStaffAppointmentRepository = medicalStaffAppointmentRepository;
     }
 
     @Override
@@ -171,19 +168,6 @@ public class DataInitializer implements CommandLineRunner {
                 new Appointment("10", "10", "10", LocalDate.now().plusDays(7), Appointment.AppointmentStatus.ACTIVE)
         );
 
-        List<MedicalStaffAppointment> staffAppointments = Arrays.asList(
-                new MedicalStaffAppointment("1", "1", "1"),
-                new MedicalStaffAppointment("2", "2", "2"),
-                new MedicalStaffAppointment("3", "3", "3"),
-                new MedicalStaffAppointment("4", "4", "4"),
-                new MedicalStaffAppointment("5", "5", "5"),
-                new MedicalStaffAppointment("6", "6", "6"),
-                new MedicalStaffAppointment("7", "7", "7"),
-                new MedicalStaffAppointment("8", "8", "8"),
-                new MedicalStaffAppointment("9", "9", "9"),
-                new MedicalStaffAppointment("10", "10", "10")
-        );
-
         for (int i = 0; i < 10; i++) {
             Appointment app = appointments.get(i);
             Doctor doc = doctors.get(i);
@@ -205,6 +189,5 @@ public class DataInitializer implements CommandLineRunner {
         nurses.forEach(nurseRepository::save);
         patients.forEach(patientRepository::save);
         appointments.forEach(appointmentRepository::save);
-        staffAppointments.forEach(medicalStaffAppointmentRepository::save);
     }
 }

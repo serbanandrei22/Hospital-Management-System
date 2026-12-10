@@ -64,4 +64,10 @@
   "appointments" : [ "2", "1" ],
   "email" : "serban.palage@gmail.com",
   "phoneNumber" : "0771390800"
+}, {
+  "id" : "12",
+  "name" : "Serban Palage",
+  "appointments" : [ "2", "1" ],
+  "email" : "serban.palag@gmail.com",
+  "phoneNumber" : "0771390800"
 } ]
