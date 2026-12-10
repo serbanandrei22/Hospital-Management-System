@@ -12,6 +12,7 @@ import java.util.List;
 @Component
 public class DataInitializer implements CommandLineRunner {
 
+    private final StorageContext storageContext;
     private final HospitalRepository hospitalRepository;
     private final DepartmentRepository departmentRepository;
     private final RoomRepository roomRepository;
@@ -22,6 +23,7 @@ public class DataInitializer implements CommandLineRunner {
     private final MedicalStaffAppointmentRepository medicalStaffAppointmentRepository;
 
     public DataInitializer(
+            StorageContext storageContext,
             HospitalRepository hospitalRepository,
             DepartmentRepository departmentRepository,
             RoomRepository roomRepository,
@@ -30,6 +32,7 @@ public class DataInitializer implements CommandLineRunner {
             PatientRepository patientRepository,
             AppointmentRepository appointmentRepository,
             MedicalStaffAppointmentRepository medicalStaffAppointmentRepository) {
+        this.storageContext = storageContext;
         this.hospitalRepository = hospitalRepository;
         this.departmentRepository = departmentRepository;
         this.roomRepository = roomRepository;
@@ -42,10 +45,20 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        for (String mode : Arrays.asList("memory", "file", "mysql")) {
+            storageContext.setOverrideMode(mode);
+            try {
+                seedDataIfEmpty();
+            } catch (Exception ignored) {
+            }
+        }
+        storageContext.setOverrideMode(null);
+    }
+
+    private void seedDataIfEmpty() {
         if (!hospitalRepository.findAll().isEmpty()) {
             return;
         }
-
 
         List<Hospital> hospitals = Arrays.asList(
                 new Hospital("1", "Spitalul Clinic Judetean", "Cluj-Napoca", "0264-597-852"),
@@ -59,7 +72,6 @@ public class DataInitializer implements CommandLineRunner {
                 new Hospital("9", "Spitalul Clinic Judetean Oradea", "Oradea", "0259-434-406"),
                 new Hospital("10", "Institutul Inimii Niculae Stancioiu", "Cluj-Napoca", "0264-591-941")
         );
-
 
         List<Department> departments = Arrays.asList(
                 new Department("1", "Cardiologie", "1"),
@@ -84,7 +96,6 @@ public class DataInitializer implements CommandLineRunner {
         hospitals.get(7).getDepartments().add("9");
         hospitals.get(9).getDepartments().add("10");
 
-
         List<Room> rooms = Arrays.asList(
                 new Room("1", "1", 2.0, "101", Room.RoomStatus.OCCUPIED, 1),
                 new Room("2", "1", 3.0, "102", Room.RoomStatus.AVAILABLE, 1),
@@ -108,7 +119,6 @@ public class DataInitializer implements CommandLineRunner {
         hospitals.get(7).getRooms().add("9");
         hospitals.get(9).getRooms().add("10");
 
-
         List<Doctor> doctors = Arrays.asList(
                 new Doctor("1", "Dr. Palage Serban", "1", "MED-1001"),
                 new Doctor("2", "Dr. Szabo Cristian", "2", "MED-1002"),
@@ -121,7 +131,6 @@ public class DataInitializer implements CommandLineRunner {
                 new Doctor("9", "Dr. Malanca Ana-Maria", "9", "MED-1009"),
                 new Doctor("10", "Dr. Laura Vasile", "10", "MED-1010")
         );
-
 
         List<Nurse> nurses = Arrays.asList(
                 new Nurse("1", "As. Gabriela Marin", "1", Nurse.QualificationLevel.REGISTERED_NURSE),
@@ -136,7 +145,6 @@ public class DataInitializer implements CommandLineRunner {
                 new Nurse("10", "As. Camelia Sandu", "10", Nurse.QualificationLevel.REGISTERED_NURSE)
         );
 
-
         List<Patient> patients = Arrays.asList(
                 new Patient("1", "Cristiano Ronaldo", "cr7@email.ro", "0721111001"),
                 new Patient("2", "Simona Halep", "simona.halep@email.ro", "0721111002"),
@@ -150,7 +158,6 @@ public class DataInitializer implements CommandLineRunner {
                 new Patient("10", "Gheorghe Hagi", "gheorghe.hagi@email.ro", "0721111010")
         );
 
-
         List<Appointment> appointments = Arrays.asList(
                 new Appointment("1", "1", "1", LocalDate.now().plusDays(1), Appointment.AppointmentStatus.ACTIVE),
                 new Appointment("2", "2", "2", LocalDate.now().plusDays(2), Appointment.AppointmentStatus.ACTIVE),
@@ -163,7 +170,6 @@ public class DataInitializer implements CommandLineRunner {
                 new Appointment("9", "9", "9", LocalDate.now().minusDays(10), Appointment.AppointmentStatus.COMPLETED),
                 new Appointment("10", "10", "10", LocalDate.now().plusDays(7), Appointment.AppointmentStatus.ACTIVE)
         );
-
 
         List<MedicalStaffAppointment> staffAppointments = Arrays.asList(
                 new MedicalStaffAppointment("1", "1", "1"),
