@@ -1,6 +1,10 @@
 package com.example.hospital.controller;
 
+import com.example.hospital.model.Appointment;
+import com.example.hospital.model.Hospital;
 import com.example.hospital.model.Room;
+import com.example.hospital.service.AppointmentService;
+import com.example.hospital.service.HospitalService;
 import com.example.hospital.service.RoomService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -9,13 +13,20 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Controller
 @RequestMapping("/room")
 public class RoomController {
     private final RoomService roomService;
+    private final HospitalService hospitalService;
+    private final AppointmentService appointmentService;
 
-    public RoomController(RoomService roomService) {
+    public RoomController(RoomService roomService, HospitalService hospitalService, AppointmentService appointmentService) {
         this.roomService = roomService;
+        this.hospitalService = hospitalService;
+        this.appointmentService = appointmentService;
     }
 
     @GetMapping
@@ -35,9 +46,25 @@ public class RoomController {
     public String showRoomDetails(@PathVariable String id, Model model) {
         Room room = roomService.getRoomById(id);
         if (room == null) return "redirect:/room";
+
+        Hospital hospital = hospitalService.getHospitalById(room.getHospitalId());
+
+        List<Appointment> roomAppointments = new ArrayList<>();
+        if (room.getAppointments() != null) {
+            for (String appId : room.getAppointments()) {
+                Appointment app = appointmentService.getAppointmentById(appId);
+                if (app != null) {
+                    roomAppointments.add(app);
+                }
+            }
+        }
+
         model.addAttribute("room", room);
+        model.addAttribute("hospital", hospital);
+        model.addAttribute("appointments", roomAppointments);
         return "room/details";
     }
+
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Room room = roomService.getRoomById(id);
@@ -46,6 +73,7 @@ public class RoomController {
         model.addAttribute("statuses", Room.RoomStatus.values());
         return "room/form";
     }
+
     @PostMapping
     public String createRoom(@Valid @ModelAttribute("room") Room room,
                              BindingResult bindingResult,

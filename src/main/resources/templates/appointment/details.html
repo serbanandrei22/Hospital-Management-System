@@ -8,11 +8,47 @@
 
 <div>
     <p><strong>Appointment ID:</strong> <span th:text="${appointment.id}"></span></p>
-    <p><strong>Patient ID:</strong> <span th:text="${appointment.patientId}"></span></p>
-    <p><strong>Department ID:</strong> <span th:text="${appointment.departmentId}"></span></p>
     <p><strong>Admission Date:</strong> <span th:text="${appointment.admissionDate}"></span></p>
     <p><strong>Status:</strong> <span th:text="${appointment.status}"></span></p>
 </div>
+
+<h3>Patient Details</h3>
+<div th:if="${patient != null}">
+    <p><strong>Patient ID:</strong> <span th:text="${patient.id}"></span></p>
+    <p><strong>Name:</strong> <span th:text="${patient.name}"></span></p>
+    <p><strong>Email:</strong> <span th:text="${patient.email}"></span></p>
+    <p><strong>Phone Number:</strong> <span th:text="${patient.phoneNumber}"></span></p>
+    <a th:href="@{/patient/{id}(id=${patient.id})}">View Full Patient Profile</a>
+</div>
+<p th:if="${patient == null}">Patient ID: <span th:text="${appointment.patientId}"></span> (Details not found)</p>
+
+<h3>Department Details</h3>
+<div th:if="${department != null}">
+    <p><strong>Department ID:</strong> <span th:text="${department.id}"></span></p>
+    <p><strong>Department Name:</strong> <span th:text="${department.name}"></span></p>
+    <p><strong>Hospital ID:</strong> <span th:text="${department.hospitalId}"></span></p>
+    <a th:href="@{/department/{id}(id=${department.id})}">View Department Details</a>
+</div>
+<p th:if="${department == null}">Department ID: <span th:text="${appointment.departmentId}"></span> (Details not found)</p>
+
+<h3>Assigned Medical Staff (<span th:text="${#lists.size(staffList)}"></span>)</h3>
+<p th:if="${#lists.isEmpty(staffList)}">No medical staff assigned.</p>
+<table border="1" th:if="${!#lists.isEmpty(staffList)}">
+    <thead>
+    <tr>
+        <th>Staff ID</th>
+        <th>Name</th>
+        <th>Department ID</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="s : ${staffList}">
+        <td th:text="${s.id}"></td>
+        <td th:text="${s.name}"></td>
+        <td th:text="${s.departmentId}"></td>
+    </tr>
+    </tbody>
+</table>
 
 <br>
 <a th:href="@{/appointment/{id}/edit(id=${appointment.id})}">Edit</a> |
