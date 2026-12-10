@@ -68,11 +68,4 @@
   "emergencyHotline" : "222-333",
   "departments" : [ ],
   "rooms" : [ ]
-}, {
-  "id" : "11",
-  "name" : "Spitalul Judetean Cluj NP",
-  "city" : "Cluj-Napoca",
-  "emergencyHotline" : "0264-111222",
-  "departments" : [ ],
-  "rooms" : [ ]
 } ]

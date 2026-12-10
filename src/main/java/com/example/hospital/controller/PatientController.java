@@ -66,6 +66,7 @@ public class PatientController {
     public String deletePatient(@PathVariable String id, RedirectAttributes redirectAttributes) {
         try {
             patientService.deletePatient(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Pacientul a fost sters cu succes!");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }

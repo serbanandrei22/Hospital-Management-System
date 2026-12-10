@@ -58,4 +58,10 @@
   "appointments" : [ "13" ],
   "email" : "andreea.matei@email.com",
   "phoneNumber" : "0724444444"
+}, {
+  "id" : "11",
+  "name" : "Serban Palage",
+  "appointments" : [ "2", "1" ],
+  "email" : "serban.palage@gmail.com",
+  "phoneNumber" : "0771390800"
 } ]

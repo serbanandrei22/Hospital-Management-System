@@ -37,11 +37,25 @@ public class PatientService {
     }
 
     public void deletePatient(String id) {
-        for (Appointment app : appointmentRepository.findAll()) {
+        List<Appointment> allAppointments = appointmentRepository.findAll();
+
+        for (Appointment app : allAppointments) {
             if (id.equals(app.getPatientId())) {
-                throw new IllegalArgumentException("Eroare: Nu poti sterge pacientul deoarece are programari asociate!");
+                String status = app.getStatus() != null ? app.getStatus().toString() : "";
+                if (!"COMPLETED".equalsIgnoreCase(status)) {
+                    throw new IllegalArgumentException(
+                            "Eroare: Nu poti sterge pacientul deoarece are programari care nu sunt COMPLETED!"
+                    );
+                }
             }
         }
+
+        for (Appointment app : allAppointments) {
+            if (id.equals(app.getPatientId())) {
+                appointmentRepository.delete(app.getId());
+            }
+        }
+
         patientRepository.delete(id);
     }
 }
