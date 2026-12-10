@@ -1,6 +1,8 @@
 package com.example.hospital.controller;
 
+import com.example.hospital.model.Appointment;
 import com.example.hospital.model.Patient;
+import com.example.hospital.service.AppointmentService;
 import com.example.hospital.service.PatientService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -9,13 +11,18 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Controller
 @RequestMapping("/patient")
 public class PatientController {
     private final PatientService patientService;
+    private final AppointmentService appointmentService;
 
-    public PatientController(PatientService patientService) {
+    public PatientController(PatientService patientService, AppointmentService appointmentService) {
         this.patientService = patientService;
+        this.appointmentService = appointmentService;
     }
 
     @GetMapping
@@ -50,7 +57,17 @@ public class PatientController {
     public String showPatientDetails(@PathVariable String id, Model model) {
         Patient patient = patientService.getPatientById(id);
         if (patient == null) return "redirect:/patient";
+
+        List<Appointment> patientAppointments = new ArrayList<>();
+        for (Appointment app : appointmentService.getAllAppointments()) {
+            if (id.equals(app.getPatientId()) ||
+                    (patient.getAppointments() != null && patient.getAppointments().contains(app.getId()))) {
+                patientAppointments.add(app);
+            }
+        }
+
         model.addAttribute("patient", patient);
+        model.addAttribute("appointments", patientAppointments);
         return "patient/details";
     }
 

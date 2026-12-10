@@ -1,7 +1,16 @@
 package com.example.hospital.controller;
 
 import com.example.hospital.model.Appointment;
+import com.example.hospital.model.Department;
+import com.example.hospital.model.Doctor;
+import com.example.hospital.model.MedicalStaff;
+import com.example.hospital.model.Nurse;
+import com.example.hospital.model.Patient;
 import com.example.hospital.service.AppointmentService;
+import com.example.hospital.service.DepartmentService;
+import com.example.hospital.service.DoctorService;
+import com.example.hospital.service.NurseService;
+import com.example.hospital.service.PatientService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,13 +18,28 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Controller
 @RequestMapping("/appointment")
 public class AppointmentController {
     private final AppointmentService appointmentService;
+    private final PatientService patientService;
+    private final DepartmentService departmentService;
+    private final DoctorService doctorService;
+    private final NurseService nurseService;
 
-    public AppointmentController(AppointmentService appointmentService) {
+    public AppointmentController(AppointmentService appointmentService,
+                                 PatientService patientService,
+                                 DepartmentService departmentService,
+                                 DoctorService doctorService,
+                                 NurseService nurseService) {
         this.appointmentService = appointmentService;
+        this.patientService = patientService;
+        this.departmentService = departmentService;
+        this.doctorService = doctorService;
+        this.nurseService = nurseService;
     }
 
     @GetMapping
@@ -53,7 +77,29 @@ public class AppointmentController {
     public String showAppointmentDetails(@PathVariable String id, Model model) {
         Appointment appointment = appointmentService.getAppointmentById(id);
         if (appointment == null) return "redirect:/appointment";
+
+        Patient patient = patientService.getPatientById(appointment.getPatientId());
+        Department department = departmentService.getDepartmentById(appointment.getDepartmentId());
+
+        List<MedicalStaff> staffList = new ArrayList<>();
+        if (appointment.getMedicalStaff() != null) {
+            for (String staffId : appointment.getMedicalStaff()) {
+                Doctor doc = doctorService.getDoctorById(staffId);
+                if (doc != null) {
+                    staffList.add(doc);
+                } else {
+                    Nurse nurse = nurseService.getNurseById(staffId);
+                    if (nurse != null) {
+                        staffList.add(nurse);
+                    }
+                }
+            }
+        }
+
         model.addAttribute("appointment", appointment);
+        model.addAttribute("patient", patient);
+        model.addAttribute("department", department);
+        model.addAttribute("staffList", staffList);
         return "appointment/details";
     }
 
