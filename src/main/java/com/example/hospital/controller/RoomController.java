@@ -30,8 +30,22 @@ public class RoomController {
     }
 
     @GetMapping
-    public String listRooms(Model model) {
-        model.addAttribute("rooms", roomService.getAllRooms());
+    public String listRooms(@RequestParam(required = false) String number,
+                            @RequestParam(required = false) String status,
+                            @RequestParam(required = false) String hospitalId,
+                            @RequestParam(required = false) Double minCapacity,
+                            @RequestParam(defaultValue = "number") String sortField,
+                            @RequestParam(defaultValue = "asc") String sortDir,
+                            Model model) {
+        model.addAttribute("rooms", roomService.searchRooms(number, status, hospitalId, minCapacity, sortField, sortDir));
+        model.addAttribute("statuses", Room.RoomStatus.values());
+        model.addAttribute("hospitals", hospitalService.getAllHospital());
+        model.addAttribute("number", number);
+        model.addAttribute("status", status);
+        model.addAttribute("hospitalId", hospitalId);
+        model.addAttribute("minCapacity", minCapacity);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
         return "room/index";
     }
 
