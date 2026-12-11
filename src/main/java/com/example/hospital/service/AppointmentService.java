@@ -57,12 +57,12 @@ public class AppointmentService {
         return appointmentRepository.findAll();
     }
 
-    public List<Appointment> searchAppointments(String status, String departmentId, String patientId, LocalDate admissionDate, String sortField, String sortDir) {
+    public List<Appointment> searchAppointments(String status, String departmentId, String patientId, LocalDate dateFrom, LocalDate dateTo, String sortField, String sortDir) {
         Comparator<Appointment> comparator = switch (sortField != null ? sortField : "admissionDate") {
             case "status" -> Comparator.comparing(a -> a.getStatus() != null ? a.getStatus().name() : "", String.CASE_INSENSITIVE_ORDER);
-            case "departmentId" -> Comparator.comparing(Appointment::getDepartmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "patientId" -> Comparator.comparing(Appointment::getPatientId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "id" -> Comparator.comparing(Appointment::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "departmentId" -> Comparator.comparing(Appointment::getDepartmentId, SortUtils.naturalIdComparator());
+            case "patientId" -> Comparator.comparing(Appointment::getPatientId, SortUtils.naturalIdComparator());
+            case "id" -> Comparator.comparing(Appointment::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Appointment::getAdmissionDate, Comparator.nullsLast(Comparator.naturalOrder()));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {
@@ -73,7 +73,8 @@ public class AppointmentService {
                 .filter(a -> status == null || status.isBlank() || (a.getStatus() != null && a.getStatus().name().equalsIgnoreCase(status.trim())))
                 .filter(a -> departmentId == null || departmentId.isBlank() || departmentId.trim().equals(a.getDepartmentId()))
                 .filter(a -> patientId == null || patientId.isBlank() || patientId.trim().equals(a.getPatientId()))
-                .filter(a -> admissionDate == null || admissionDate.equals(a.getAdmissionDate()))
+                .filter(a -> dateFrom == null || (a.getAdmissionDate() != null && !a.getAdmissionDate().isBefore(dateFrom)))
+                .filter(a -> dateTo == null || (a.getAdmissionDate() != null && !a.getAdmissionDate().isAfter(dateTo)))
                 .sorted(comparator)
                 .toList();
     }

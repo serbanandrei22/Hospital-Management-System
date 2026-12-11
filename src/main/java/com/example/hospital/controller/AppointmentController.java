@@ -48,18 +48,20 @@ public class AppointmentController {
     public String listAppointments(@RequestParam(required = false) String status,
                                    @RequestParam(required = false) String departmentId,
                                    @RequestParam(required = false) String patientId,
-                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate admissionDate,
+                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
+                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
                                    @RequestParam(defaultValue = "admissionDate") String sortField,
                                    @RequestParam(defaultValue = "asc") String sortDir,
                                    Model model) {
-        model.addAttribute("appointments", appointmentService.searchAppointments(status, departmentId, patientId, admissionDate, sortField, sortDir));
+        model.addAttribute("appointments", appointmentService.searchAppointments(status, departmentId, patientId, dateFrom, dateTo, sortField, sortDir));
         model.addAttribute("statuses", Appointment.AppointmentStatus.values());
         model.addAttribute("departments", departmentService.getAllDepartments());
         model.addAttribute("patients", patientService.getAllPatients());
         model.addAttribute("status", status);
         model.addAttribute("departmentId", departmentId);
         model.addAttribute("patientId", patientId);
-        model.addAttribute("admissionDate", admissionDate);
+        model.addAttribute("dateFrom", dateFrom);
+        model.addAttribute("dateTo", dateTo);
         model.addAttribute("sortField", sortField);
         model.addAttribute("sortDir", sortDir);
         return "appointment/index";

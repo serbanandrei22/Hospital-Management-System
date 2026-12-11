@@ -47,8 +47,9 @@ public class RoomService {
             case "floor", "floorNumber" -> Comparator.comparingInt(Room::getFloorNumber);
             case "capacity" -> Comparator.comparingDouble(Room::getCapacity);
             case "status" -> Comparator.comparing(r -> r.getStatus() != null ? r.getStatus().name() : "", String.CASE_INSENSITIVE_ORDER);
-            case "hospitalId" -> Comparator.comparing(Room::getHospitalId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            default -> Comparator.comparing(Room::getNumber, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "hospitalId" -> Comparator.comparing(Room::getHospitalId, SortUtils.naturalIdComparator());
+            case "id" -> Comparator.comparing(Room::getId, SortUtils.naturalIdComparator());
+            default -> Comparator.comparing(Room::getNumber, SortUtils.naturalIdComparator());
         };
         if ("desc".equalsIgnoreCase(sortDir)) {
             comparator = comparator.reversed();

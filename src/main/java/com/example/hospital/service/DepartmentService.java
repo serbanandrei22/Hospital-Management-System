@@ -60,8 +60,8 @@ public class DepartmentService {
 
     public List<Department> searchDepartments(String name, String hospitalId, String sortField, String sortDir) {
         Comparator<Department> comparator = switch (sortField != null ? sortField : "name") {
-            case "hospitalId" -> Comparator.comparing(Department::getHospitalId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "id" -> Comparator.comparing(Department::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "hospitalId" -> Comparator.comparing(Department::getHospitalId, SortUtils.naturalIdComparator());
+            case "id" -> Comparator.comparing(Department::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Department::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {

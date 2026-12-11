@@ -56,7 +56,7 @@ public class HospitalService {
         Comparator<Hospital> comparator = switch (sortField != null ? sortField : "name") {
             case "city" -> Comparator.comparing(Hospital::getCity, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
             case "emergencyHotline" -> Comparator.comparing(Hospital::getEmergencyHotline, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "id" -> Comparator.comparing(Hospital::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "id" -> Comparator.comparing(Hospital::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Hospital::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {
