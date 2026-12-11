@@ -5,6 +5,7 @@ import com.example.hospital.model.Room;
 import com.example.hospital.repository.RoomRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -39,6 +40,27 @@ public class RoomService {
 
     public List<Room> getAllRooms() {
         return roomRepository.findAll();
+    }
+
+    public List<Room> searchRooms(String number, String status, String hospitalId, Double minCapacity, String sortField, String sortDir) {
+        Comparator<Room> comparator = switch (sortField != null ? sortField : "number") {
+            case "floor", "floorNumber" -> Comparator.comparingInt(Room::getFloorNumber);
+            case "capacity" -> Comparator.comparingDouble(Room::getCapacity);
+            case "status" -> Comparator.comparing(r -> r.getStatus() != null ? r.getStatus().name() : "", String.CASE_INSENSITIVE_ORDER);
+            case "hospitalId" -> Comparator.comparing(Room::getHospitalId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            default -> Comparator.comparing(Room::getNumber, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+        };
+        if ("desc".equalsIgnoreCase(sortDir)) {
+            comparator = comparator.reversed();
+        }
+
+        return roomRepository.findAll().stream()
+                .filter(r -> number == null || number.isBlank() || (r.getNumber() != null && r.getNumber().toLowerCase().contains(number.trim().toLowerCase())))
+                .filter(r -> status == null || status.isBlank() || (r.getStatus() != null && r.getStatus().name().equalsIgnoreCase(status.trim())))
+                .filter(r -> hospitalId == null || hospitalId.isBlank() || hospitalId.trim().equals(r.getHospitalId()))
+                .filter(r -> minCapacity == null || r.getCapacity() >= minCapacity)
+                .sorted(comparator)
+                .toList();
     }
 
     public void deleteRoom(String id) {

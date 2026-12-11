@@ -30,8 +30,18 @@ public class HospitalController {
     }
 
     @GetMapping
-    public String listHospitals(Model model) {
-        model.addAttribute("hospitals", hospitalService.getAllHospital());
+    public String listHospitals(@RequestParam(required = false) String name,
+                                @RequestParam(required = false) String city,
+                                @RequestParam(required = false) String emergencyHotline,
+                                @RequestParam(defaultValue = "name") String sortField,
+                                @RequestParam(defaultValue = "asc") String sortDir,
+                                Model model) {
+        model.addAttribute("hospitals", hospitalService.searchHospitals(name, city, emergencyHotline, sortField, sortDir));
+        model.addAttribute("name", name);
+        model.addAttribute("city", city);
+        model.addAttribute("emergencyHotline", emergencyHotline);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
         return "hospital/index";
     }
 
