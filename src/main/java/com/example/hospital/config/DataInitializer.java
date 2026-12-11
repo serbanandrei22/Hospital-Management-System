@@ -122,10 +122,10 @@ public class DataInitializer implements CommandLineRunner {
                 new Doctor("3", "Dr. George Calinescu", "3", "MED-1003"),
                 new Doctor("4", "Dr. Calin Georgescu", "4", "MED-1004"),
                 new Doctor("5", "Dr. Nicusor Dan", "5", "MED-1005"),
-                new Doctor("6", "Dr. Orban Rares", "6", "MED-1006"),
+                new Doctor("6", "Dr. Mihai parchet", "6", "MED-1006"),
                 new Doctor("7", "Dr. Vlad Munteanu", "7", "MED-1007"),
                 new Doctor("8", "Dr. Ana Stoica", "8", "MED-1008"),
-                new Doctor("9", "Dr. Malanca Ana-Maria", "9", "MED-1009"),
+                new Doctor("9", "Dr. Andrei CIobanu", "9", "MED-1009"),
                 new Doctor("10", "Dr. Laura Vasile", "10", "MED-1010")
         );
 

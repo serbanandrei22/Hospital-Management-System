@@ -12,12 +12,14 @@ import com.example.hospital.service.DoctorService;
 import com.example.hospital.service.NurseService;
 import com.example.hospital.service.PatientService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,8 +45,23 @@ public class AppointmentController {
     }
 
     @GetMapping
-    public String listAppointments(Model model) {
-        model.addAttribute("appointments", appointmentService.getAllAppointments());
+    public String listAppointments(@RequestParam(required = false) String status,
+                                   @RequestParam(required = false) String departmentId,
+                                   @RequestParam(required = false) String patientId,
+                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate admissionDate,
+                                   @RequestParam(defaultValue = "admissionDate") String sortField,
+                                   @RequestParam(defaultValue = "asc") String sortDir,
+                                   Model model) {
+        model.addAttribute("appointments", appointmentService.searchAppointments(status, departmentId, patientId, admissionDate, sortField, sortDir));
+        model.addAttribute("statuses", Appointment.AppointmentStatus.values());
+        model.addAttribute("departments", departmentService.getAllDepartments());
+        model.addAttribute("patients", patientService.getAllPatients());
+        model.addAttribute("status", status);
+        model.addAttribute("departmentId", departmentId);
+        model.addAttribute("patientId", patientId);
+        model.addAttribute("admissionDate", admissionDate);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
         return "appointment/index";
     }
 

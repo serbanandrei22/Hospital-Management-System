@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -54,6 +55,27 @@ public class AppointmentService {
 
     public List<Appointment> getAllAppointments() {
         return appointmentRepository.findAll();
+    }
+
+    public List<Appointment> searchAppointments(String status, String departmentId, String patientId, LocalDate admissionDate, String sortField, String sortDir) {
+        Comparator<Appointment> comparator = switch (sortField != null ? sortField : "admissionDate") {
+            case "status" -> Comparator.comparing(a -> a.getStatus() != null ? a.getStatus().name() : "", String.CASE_INSENSITIVE_ORDER);
+            case "departmentId" -> Comparator.comparing(Appointment::getDepartmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "patientId" -> Comparator.comparing(Appointment::getPatientId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "id" -> Comparator.comparing(Appointment::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            default -> Comparator.comparing(Appointment::getAdmissionDate, Comparator.nullsLast(Comparator.naturalOrder()));
+        };
+        if ("desc".equalsIgnoreCase(sortDir)) {
+            comparator = comparator.reversed();
+        }
+
+        return appointmentRepository.findAll().stream()
+                .filter(a -> status == null || status.isBlank() || (a.getStatus() != null && a.getStatus().name().equalsIgnoreCase(status.trim())))
+                .filter(a -> departmentId == null || departmentId.isBlank() || departmentId.trim().equals(a.getDepartmentId()))
+                .filter(a -> patientId == null || patientId.isBlank() || patientId.trim().equals(a.getPatientId()))
+                .filter(a -> admissionDate == null || admissionDate.equals(a.getAdmissionDate()))
+                .sorted(comparator)
+                .toList();
     }
 
     public List<Appointment> getAppointmentByPatientID(String id) {

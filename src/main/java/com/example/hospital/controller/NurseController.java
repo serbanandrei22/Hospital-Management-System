@@ -30,8 +30,21 @@ public class NurseController {
     }
 
     @GetMapping
-    public String listNurses(Model model) {
-        model.addAttribute("nurses", nurseService.getAllNurses());
+    public String listNurses(@RequestParam(required = false) String name,
+                             @RequestParam(required = false) String qualificationLevel,
+                             @RequestParam(required = false) String departmentId,
+                             @RequestParam(defaultValue = "name") String sortField,
+                             @RequestParam(defaultValue = "asc") String sortDir,
+                             Model model) {
+        model.addAttribute("nurses", nurseService.searchNurses(name, qualificationLevel, departmentId, sortField, sortDir));
+        model.addAttribute("statuses", Nurse.QualificationLevel.values());
+        model.addAttribute("qualificationLevels", Nurse.QualificationLevel.values());
+        model.addAttribute("departments", departmentService.getAllDepartments());
+        model.addAttribute("name", name);
+        model.addAttribute("qualificationLevel", qualificationLevel);
+        model.addAttribute("departmentId", departmentId);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
         return "nurse/index";
     }
 

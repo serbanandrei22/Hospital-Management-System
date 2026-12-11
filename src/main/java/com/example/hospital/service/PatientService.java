@@ -6,6 +6,7 @@ import com.example.hospital.repository.AppointmentRepository;
 import com.example.hospital.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -34,6 +35,25 @@ public class PatientService {
 
     public List<Patient> getAllPatients() {
         return patientRepository.findAll();
+    }
+
+    public List<Patient> searchPatients(String name, String email, String phoneNumber, String sortField, String sortDir) {
+        Comparator<Patient> comparator = switch (sortField != null ? sortField : "name") {
+            case "email" -> Comparator.comparing(Patient::getEmail, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "phoneNumber" -> Comparator.comparing(Patient::getPhoneNumber, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "id" -> Comparator.comparing(Patient::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            default -> Comparator.comparing(Patient::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+        };
+        if ("desc".equalsIgnoreCase(sortDir)) {
+            comparator = comparator.reversed();
+        }
+
+        return patientRepository.findAll().stream()
+                .filter(p -> name == null || name.isBlank() || (p.getName() != null && p.getName().toLowerCase().contains(name.trim().toLowerCase())))
+                .filter(p -> email == null || email.isBlank() || (p.getEmail() != null && p.getEmail().toLowerCase().contains(email.trim().toLowerCase())))
+                .filter(p -> phoneNumber == null || phoneNumber.isBlank() || (p.getPhoneNumber() != null && p.getPhoneNumber().toLowerCase().contains(phoneNumber.trim().toLowerCase())))
+                .sorted(comparator)
+                .toList();
     }
 
     public void deletePatient(String id) {

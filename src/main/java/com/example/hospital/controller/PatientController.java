@@ -26,8 +26,19 @@ public class PatientController {
     }
 
     @GetMapping
-    public String listPatients(Model model) {
-        model.addAttribute("patients", patientService.getAllPatients());
+    public String listPatients(@RequestParam(required = false) String name,
+                               @RequestParam(required = false) String email,
+                               @RequestParam(required = false) String phoneNumber,
+                               @RequestParam(defaultValue = "name") String sortField,
+                               @RequestParam(defaultValue = "asc") String sortDir,
+                               Model model) {
+        model.addAttribute("patients", patientService.searchPatients(name, email, phoneNumber, sortField, sortDir));
+        model.addAttribute("allAppointments", appointmentService.getAllAppointments());
+        model.addAttribute("name", name);
+        model.addAttribute("email", email);
+        model.addAttribute("phoneNumber", phoneNumber);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
         return "patient/index";
     }
 
