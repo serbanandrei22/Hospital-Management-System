@@ -43,8 +43,8 @@ public class DoctorService {
     public List<Doctor> searchDoctors(String name, String licenseNumber, String departmentId, String sortField, String sortDir) {
         Comparator<Doctor> comparator = switch (sortField != null ? sortField : "name") {
             case "licenseNumber" -> Comparator.comparing(Doctor::getLicenseNumber, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "departmentId" -> Comparator.comparing(Doctor::getDepartmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "id" -> Comparator.comparing(Doctor::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "departmentId" -> Comparator.comparing(Doctor::getDepartmentId, SortUtils.naturalIdComparator());
+            case "id" -> Comparator.comparing(Doctor::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Doctor::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {

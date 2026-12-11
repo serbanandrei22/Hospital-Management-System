@@ -37,8 +37,8 @@ public class NurseService {
     public List<Nurse> searchNurses(String name, String qualificationLevel, String departmentId, String sortField, String sortDir) {
         Comparator<Nurse> comparator = switch (sortField != null ? sortField : "name") {
             case "qualificationLevel" -> Comparator.comparing(n -> n.getQualificationLevel() != null ? n.getQualificationLevel().name() : "", String.CASE_INSENSITIVE_ORDER);
-            case "departmentId" -> Comparator.comparing(Nurse::getDepartmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "id" -> Comparator.comparing(Nurse::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "departmentId" -> Comparator.comparing(Nurse::getDepartmentId, SortUtils.naturalIdComparator());
+            case "id" -> Comparator.comparing(Nurse::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Nurse::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {

@@ -41,7 +41,7 @@ public class PatientService {
         Comparator<Patient> comparator = switch (sortField != null ? sortField : "name") {
             case "email" -> Comparator.comparing(Patient::getEmail, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
             case "phoneNumber" -> Comparator.comparing(Patient::getPhoneNumber, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "id" -> Comparator.comparing(Patient::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "id" -> Comparator.comparing(Patient::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Patient::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {
