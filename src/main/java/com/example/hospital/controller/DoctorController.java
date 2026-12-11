@@ -30,8 +30,19 @@ public class DoctorController {
     }
 
     @GetMapping
-    public String listDoctors(Model model) {
-        model.addAttribute("doctors", doctorService.getAllDoctors());
+    public String listDoctors(@RequestParam(required = false) String name,
+                              @RequestParam(required = false) String licenseNumber,
+                              @RequestParam(required = false) String departmentId,
+                              @RequestParam(defaultValue = "name") String sortField,
+                              @RequestParam(defaultValue = "asc") String sortDir,
+                              Model model) {
+        model.addAttribute("doctors", doctorService.searchDoctors(name, licenseNumber, departmentId, sortField, sortDir));
+        model.addAttribute("departments", departmentService.getAllDepartments());
+        model.addAttribute("name", name);
+        model.addAttribute("licenseNumber", licenseNumber);
+        model.addAttribute("departmentId", departmentId);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
         return "doctor/index";
     }
 

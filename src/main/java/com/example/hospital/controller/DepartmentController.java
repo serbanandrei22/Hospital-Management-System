@@ -42,8 +42,17 @@ public class DepartmentController {
     }
 
     @GetMapping
-    public String listDepartments(Model model) {
-        model.addAttribute("departments", departmentService.getAllDepartments());
+    public String listDepartments(@RequestParam(required = false) String name,
+                                  @RequestParam(required = false) String hospitalId,
+                                  @RequestParam(defaultValue = "name") String sortField,
+                                  @RequestParam(defaultValue = "asc") String sortDir,
+                                  Model model) {
+        model.addAttribute("departments", departmentService.searchDepartments(name, hospitalId, sortField, sortDir));
+        model.addAttribute("hospitals", hospitalService.getAllHospital());
+        model.addAttribute("name", name);
+        model.addAttribute("hospitalId", hospitalId);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
         return "department/index";
     }
 
