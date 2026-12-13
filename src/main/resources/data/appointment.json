@@ -6,13 +6,6 @@
   "status" : "COMPLETED",
   "medicalStaff" : [ "1" ]
 }, {
-  "id" : "2",
-  "departmentId" : "2",
-  "patientId" : "2",
-  "admissionDate" : [ 2026, 12, 10 ],
-  "status" : "ACTIVE",
-  "medicalStaff" : [ "2" ]
-}, {
   "id" : "3",
   "departmentId" : "3",
   "patientId" : "3",
@@ -26,13 +19,6 @@
   "admissionDate" : [ 2026, 11, 23 ],
   "status" : "COMPLETED",
   "medicalStaff" : [ "4" ]
-}, {
-  "id" : "5",
-  "departmentId" : "1",
-  "patientId" : "5",
-  "admissionDate" : [ 2026, 12, 12 ],
-  "status" : "ACTIVE",
-  "medicalStaff" : [ "1" ]
 }, {
   "id" : "6",
   "departmentId" : "2",
@@ -75,4 +61,18 @@
   "admissionDate" : [ 2026, 12, 22 ],
   "status" : "ACTIVE",
   "medicalStaff" : [ "2" ]
+}, {
+  "id" : "2",
+  "departmentId" : "2",
+  "patientId" : "2",
+  "admissionDate" : [ 2026, 12, 10 ],
+  "status" : "COMPLETED",
+  "medicalStaff" : [ "2" ]
+}, {
+  "id" : "5",
+  "departmentId" : "1",
+  "patientId" : "5",
+  "admissionDate" : [ 2026, 12, 12 ],
+  "status" : "COMPLETED",
+  "medicalStaff" : [ "1" ]
 } ]

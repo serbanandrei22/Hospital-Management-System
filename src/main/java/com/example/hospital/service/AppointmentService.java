@@ -25,8 +25,28 @@ public class AppointmentService {
         this.departmentService = departmentService;
     }
 
+    private void autoCompletePastAppointments(List<Appointment> appointments) {
+        LocalDate today = LocalDate.now();
+        for (Appointment app : appointments) {
+            if (app.getStatus() == Appointment.AppointmentStatus.ACTIVE
+                    && app.getAdmissionDate() != null
+                    && app.getAdmissionDate().isBefore(today)) {
+                app.setStatus(Appointment.AppointmentStatus.COMPLETED);
+                appointmentRepository.save(app);
+            }
+        }
+    }
+
     public Appointment getAppointmentById(String id) {
-        return appointmentRepository.findById(id);
+        Appointment app = appointmentRepository.findById(id);
+        if (app != null
+                && app.getStatus() == Appointment.AppointmentStatus.ACTIVE
+                && app.getAdmissionDate() != null
+                && app.getAdmissionDate().isBefore(LocalDate.now())) {
+            app.setStatus(Appointment.AppointmentStatus.COMPLETED);
+            appointmentRepository.save(app);
+        }
+        return app;
     }
 
     public void saveAppointment(Appointment appointment) {
@@ -46,6 +66,12 @@ public class AppointmentService {
             throw new IllegalArgumentException("Eroare: O programare ACTIVE nu poate avea o data din trecut!");
         }
 
+        if (appointment.getStatus() == Appointment.AppointmentStatus.COMPLETED
+                && appointment.getAdmissionDate() != null
+                && appointment.getAdmissionDate().isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Eroare: O programare COMPLETED nu poate avea o data din viitor!");
+        }
+
         appointmentRepository.save(appointment);
     }
 
@@ -54,7 +80,9 @@ public class AppointmentService {
     }
 
     public List<Appointment> getAllAppointments() {
-        return appointmentRepository.findAll();
+        List<Appointment> all = appointmentRepository.findAll();
+        autoCompletePastAppointments(all);
+        return all;
     }
 
     private Comparator<Appointment> buildComparator(String field, String dir) {
@@ -74,12 +102,14 @@ public class AppointmentService {
     public List<Appointment> searchAppointments(String status, String departmentId, String patientId,
                                                 LocalDate dateFrom, LocalDate dateTo,
                                                 String sortField, String sortDir, String sortField2, String sortDir2) {
+        List<Appointment> all = getAllAppointments();
+
         Comparator<Appointment> comparator = buildComparator(sortField, sortDir);
-        if (sortField2 != null && !sortField2.isBlank()) {
+        if (sortField2 != null && !sortField2.isBlank() && !sortField2.equalsIgnoreCase(sortField)) {
             comparator = comparator.thenComparing(buildComparator(sortField2, sortDir2));
         }
 
-        return appointmentRepository.findAll().stream()
+        return all.stream()
                 .filter(a -> status == null || status.isBlank() || (a.getStatus() != null && a.getStatus().name().equalsIgnoreCase(status.trim())))
                 .filter(a -> departmentId == null || departmentId.isBlank() || departmentId.trim().equals(a.getDepartmentId()))
                 .filter(a -> patientId == null || patientId.isBlank() || patientId.trim().equals(a.getPatientId()))
@@ -91,7 +121,7 @@ public class AppointmentService {
 
     public List<Appointment> getAppointmentByPatientID(String id) {
         List<Appointment> result = new ArrayList<>();
-        for (Appointment a : appointmentRepository.findAll()) {
+        for (Appointment a : getAllAppointments()) {
             if (id != null && id.equals(a.getPatientId())) {
                 result.add(a);
             }

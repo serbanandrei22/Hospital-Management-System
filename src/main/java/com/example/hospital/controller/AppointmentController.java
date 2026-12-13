@@ -105,17 +105,35 @@ public class AppointmentController {
         Department department = departmentService.getDepartmentById(appointment.getDepartmentId());
 
         List<MedicalStaff> staffList = new ArrayList<>();
+        List<String> addedKeys = new ArrayList<>();
+
         if (appointment.getMedicalStaff() != null) {
             for (String staffId : appointment.getMedicalStaff()) {
                 Doctor doc = doctorService.getDoctorById(staffId);
-                if (doc != null) {
+                if (doc != null && !addedKeys.contains("DOC-" + doc.getId())) {
+                    addedKeys.add("DOC-" + doc.getId());
                     staffList.add(doc);
-                } else {
-                    Nurse nurse = nurseService.getNurseById(staffId);
-                    if (nurse != null) {
-                        staffList.add(nurse);
-                    }
                 }
+
+                Nurse nurse = nurseService.getNurseById(staffId);
+                if (nurse != null && !addedKeys.contains("NURSE-" + nurse.getId())) {
+                    addedKeys.add("NURSE-" + nurse.getId());
+                    staffList.add(nurse);
+                }
+            }
+        }
+
+        for (Doctor doc : doctorService.getAllDoctors()) {
+            if (!addedKeys.contains("DOC-" + doc.getId()) && doc.getAppointments() != null && doc.getAppointments().contains(id)) {
+                addedKeys.add("DOC-" + doc.getId());
+                staffList.add(doc);
+            }
+        }
+
+        for (Nurse nurse : nurseService.getAllNurses()) {
+            if (!addedKeys.contains("NURSE-" + nurse.getId()) && nurse.getAppointments() != null && nurse.getAppointments().contains(id)) {
+                addedKeys.add("NURSE-" + nurse.getId());
+                staffList.add(nurse);
             }
         }
 
