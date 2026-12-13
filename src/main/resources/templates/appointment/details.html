@@ -2,56 +2,68 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Appointment Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<h1>Appointment Details</h1>
+<nav>
+    <a th:href="@{/select-storage}" style="background:#e67e22; padding:4px 10px; border-radius:4px;">Switch Profile</a>
+    <a th:href="@{/hospital}">Hospitals</a>
+    <a th:href="@{/department}">Departments</a>
+    <a th:href="@{/room}">Rooms</a>
+    <a th:href="@{/doctor}">Doctors</a>
+    <a th:href="@{/nurse}">Nurses</a>
+    <a th:href="@{/patient}">Patients</a>
+    <a th:href="@{/appointment}">Appointments</a>
+</nav>
+<div class="container">
+    <h1>Appointment Details</h1>
 
-<div>
-    <p><strong>Appointment ID:</strong> <span th:text="${appointment.id}"></span></p>
-    <p><strong>Admission Date:</strong> <span th:text="${appointment.admissionDate}"></span></p>
-    <p><strong>Status:</strong> <span th:text="${appointment.status}"></span></p>
+    <div>
+        <p><strong>Appointment ID:</strong> <span th:text="${appointment.id}"></span></p>
+        <p><strong>Admission Date:</strong> <span th:text="${appointment.admissionDate}"></span></p>
+        <p><strong>Status:</strong> <span th:text="${appointment.status}"></span></p>
+    </div>
+
+    <h3>Patient Details</h3>
+    <div th:if="${patient != null}">
+        <p><strong>Patient ID:</strong> <span th:text="${patient.id}"></span></p>
+        <p><strong>Name:</strong> <span th:text="${patient.name}"></span></p>
+        <p><strong>Email:</strong> <span th:text="${patient.email}"></span></p>
+        <p><strong>Phone:</strong> <span th:text="${patient.phoneNumber}"></span></p>
+        <a th:href="@{/patient/{id}(id=${patient.id})}">View Patient Details</a>
+    </div>
+    <p th:if="${patient == null}">Patient ID: <span th:text="${appointment.patientId}"></span> (Details not found)</p>
+
+    <h3>Department Details</h3>
+    <div th:if="${department != null}">
+        <p><strong>Department ID:</strong> <span th:text="${department.id}"></span></p>
+        <p><strong>Department Name:</strong> <span th:text="${department.name}"></span></p>
+        <a th:href="@{/department/{id}(id=${department.id})}">View Department Details</a>
+    </div>
+    <p th:if="${department == null}">Department ID: <span th:text="${appointment.departmentId}"></span> (Details not found)</p>
+
+    <h3>Assigned Medical Staff</h3>
+    <p th:if="${#lists.isEmpty(staffList)}">No medical staff assigned to this appointment.</p>
+    <table th:if="${!#lists.isEmpty(staffList)}">
+        <thead>
+        <tr>
+            <th>Staff ID</th>
+            <th>Name</th>
+            <th>Department ID</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="staff : ${staffList}">
+            <td th:text="${staff.id}"></td>
+            <td th:text="${staff.name}"></td>
+            <td th:text="${staff.departmentId}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <a class="btn btn-primary" th:href="@{/appointment/{id}/edit(id=${appointment.id})}">Edit</a>
+    <a class="btn btn-secondary" th:href="@{/appointment}">Back to List</a>
 </div>
-
-<h3>Patient Details</h3>
-<div th:if="${patient != null}">
-    <p><strong>Patient ID:</strong> <span th:text="${patient.id}"></span></p>
-    <p><strong>Name:</strong> <span th:text="${patient.name}"></span></p>
-    <p><strong>Email:</strong> <span th:text="${patient.email}"></span></p>
-    <p><strong>Phone Number:</strong> <span th:text="${patient.phoneNumber}"></span></p>
-    <a th:href="@{/patient/{id}(id=${patient.id})}">View Full Patient Profile</a>
-</div>
-<p th:if="${patient == null}">Patient ID: <span th:text="${appointment.patientId}"></span> (Details not found)</p>
-
-<h3>Department Details</h3>
-<div th:if="${department != null}">
-    <p><strong>Department ID:</strong> <span th:text="${department.id}"></span></p>
-    <p><strong>Department Name:</strong> <span th:text="${department.name}"></span></p>
-    <p><strong>Hospital ID:</strong> <span th:text="${department.hospitalId}"></span></p>
-    <a th:href="@{/department/{id}(id=${department.id})}">View Department Details</a>
-</div>
-<p th:if="${department == null}">Department ID: <span th:text="${appointment.departmentId}"></span> (Details not found)</p>
-
-<h3>Assigned Medical Staff (<span th:text="${#lists.size(staffList)}"></span>)</h3>
-<p th:if="${#lists.isEmpty(staffList)}">No medical staff assigned.</p>
-<table border="1" th:if="${!#lists.isEmpty(staffList)}">
-    <thead>
-    <tr>
-        <th>Staff ID</th>
-        <th>Name</th>
-        <th>Department ID</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="s : ${staffList}">
-        <td th:text="${s.id}"></td>
-        <td th:text="${s.name}"></td>
-        <td th:text="${s.departmentId}"></td>
-    </tr>
-    </tbody>
-</table>
-
-<br>
-<a th:href="@{/appointment/{id}/edit(id=${appointment.id})}">Edit</a> |
-<a th:href="@{/appointment}">Back to List</a>
 </body>
 </html>

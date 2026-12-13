@@ -2,93 +2,104 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Department Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<h1>Department Details</h1>
+<nav>
+    <a th:href="@{/select-storage}" style="background:#e67e22; padding:4px 10px; border-radius:4px;">Switch Profile</a>
+    <a th:href="@{/hospital}">Hospitals</a>
+    <a th:href="@{/department}">Departments</a>
+    <a th:href="@{/room}">Rooms</a>
+    <a th:href="@{/doctor}">Doctors</a>
+    <a th:href="@{/nurse}">Nurses</a>
+    <a th:href="@{/patient}">Patients</a>
+    <a th:href="@{/appointment}">Appointments</a>
+</nav>
+<div class="container">
+    <h1>Department Details</h1>
 
-<div>
-    <p><strong>Department ID:</strong> <span th:text="${department.id}"></span></p>
-    <p><strong>Name:</strong> <span th:text="${department.name}"></span></p>
-    <p><strong>Total Appointments:</strong> <span th:text="${#lists.size(appointments)}"></span></p>
+    <div>
+        <p><strong>Department ID:</strong> <span th:text="${department.id}"></span></p>
+        <p><strong>Department Name:</strong> <span th:text="${department.name}"></span></p>
+    </div>
+
+    <h3>Hospital Details</h3>
+    <div th:if="${hospital != null}">
+        <p><strong>Hospital ID:</strong> <span th:text="${hospital.id}"></span></p>
+        <p><strong>Hospital Name:</strong> <span th:text="${hospital.name}"></span></p>
+        <p><strong>City:</strong> <span th:text="${hospital.city}"></span></p>
+        <a th:href="@{/hospital/{id}(id=${hospital.id})}">View Hospital Details</a>
+    </div>
+    <p th:if="${hospital == null}">Hospital ID: <span th:text="${department.hospitalId}"></span> (Details not found)</p>
+
+    <h3>Doctors</h3>
+    <p th:if="${#lists.isEmpty(doctors)}">No doctors in this department.</p>
+    <table th:if="${!#lists.isEmpty(doctors)}">
+        <thead>
+        <tr>
+            <th>Doctor ID</th>
+            <th>Name</th>
+            <th>License Number</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="doc : ${doctors}">
+            <td th:text="${doc.id}"></td>
+            <td th:text="${doc.name}"></td>
+            <td th:text="${doc.licenseNumber}"></td>
+            <td><a th:href="@{/doctor/{id}(id=${doc.id})}">View Doctor</a></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Nurses</h3>
+    <p th:if="${#lists.isEmpty(nurses)}">No nurses in this department.</p>
+    <table th:if="${!#lists.isEmpty(nurses)}">
+        <thead>
+        <tr>
+            <th>Nurse ID</th>
+            <th>Name</th>
+            <th>Qualification Level</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="n : ${nurses}">
+            <td th:text="${n.id}"></td>
+            <td th:text="${n.name}"></td>
+            <td th:text="${n.qualificationLevel}"></td>
+            <td><a th:href="@{/nurse/{id}(id=${n.id})}">View Nurse</a></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Appointments</h3>
+    <p th:if="${#lists.isEmpty(appointments)}">No appointments in this department.</p>
+    <table th:if="${!#lists.isEmpty(appointments)}">
+        <thead>
+        <tr>
+            <th>Appointment ID</th>
+            <th>Patient ID</th>
+            <th>Admission Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="app : ${appointments}">
+            <td th:text="${app.id}"></td>
+            <td th:text="${app.patientId}"></td>
+            <td th:text="${app.admissionDate}"></td>
+            <td th:text="${app.status}"></td>
+            <td><a th:href="@{/appointment/{id}(id=${app.id})}">View Appointment</a></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <a class="btn btn-primary" th:href="@{/department/{id}/edit(id=${department.id})}">Edit</a>
+    <a class="btn btn-secondary" th:href="@{/department}">Back to List</a>
 </div>
-
-<h3>Hospital Details</h3>
-<div th:if="${hospital != null}">
-    <p><strong>Hospital ID:</strong> <span th:text="${hospital.id}"></span></p>
-    <p><strong>Hospital Name:</strong> <span th:text="${hospital.name}"></span></p>
-    <p><strong>City:</strong> <span th:text="${hospital.city}"></span></p>
-    <p><strong>Emergency Hotline:</strong> <span th:text="${hospital.emergencyHotline}"></span></p>
-    <a th:href="@{/hospital/{id}(id=${hospital.id})}">View Hospital Details</a>
-</div>
-<p th:if="${hospital == null}">Hospital ID: <span th:text="${department.hospitalId}"></span> (Details not found)</p>
-
-<h3>Doctors in this Department (<span th:text="${#lists.size(doctors)}"></span>)</h3>
-<p th:if="${#lists.isEmpty(doctors)}">No doctors assigned.</p>
-<table border="1" th:if="${!#lists.isEmpty(doctors)}">
-    <thead>
-    <tr>
-        <th>Doctor ID</th>
-        <th>Name</th>
-        <th>License Number</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="d : ${doctors}">
-        <td th:text="${d.id}"></td>
-        <td th:text="${d.name}"></td>
-        <td th:text="${d.licenseNumber}"></td>
-        <td><a th:href="@{/doctor/{id}(id=${d.id})}">View Doctor</a></td>
-    </tr>
-    </tbody>
-</table>
-
-<h3>Nurses in this Department (<span th:text="${#lists.size(nurses)}"></span>)</h3>
-<p th:if="${#lists.isEmpty(nurses)}">No nurses assigned.</p>
-<table border="1" th:if="${!#lists.isEmpty(nurses)}">
-    <thead>
-    <tr>
-        <th>Nurse ID</th>
-        <th>Name</th>
-        <th>Qualification Level</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="n : ${nurses}">
-        <td th:text="${n.id}"></td>
-        <td th:text="${n.name}"></td>
-        <td th:text="${n.qualificationLevel}"></td>
-        <td><a th:href="@{/nurse/{id}(id=${n.id})}">View Nurse</a></td>
-    </tr>
-    </tbody>
-</table>
-
-<h3>Appointments in this Department</h3>
-<p th:if="${#lists.isEmpty(appointments)}">No appointments in this department.</p>
-<table border="1" th:if="${!#lists.isEmpty(appointments)}">
-    <thead>
-    <tr>
-        <th>Appointment ID</th>
-        <th>Patient ID</th>
-        <th>Admission Date</th>
-        <th>Status</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="app : ${appointments}">
-        <td th:text="${app.id}"></td>
-        <td th:text="${app.patientId}"></td>
-        <td th:text="${app.admissionDate}"></td>
-        <td th:text="${app.status}"></td>
-        <td><a th:href="@{/appointment/{id}(id=${app.id})}">View Appointment</a></td>
-    </tr>
-    </tbody>
-</table>
-
-<br>
-<a th:href="@{/department/{id}/edit(id=${department.id})}">Edit</a> |
-<a th:href="@{/department}">Back to List</a>
 </body>
 </html>
