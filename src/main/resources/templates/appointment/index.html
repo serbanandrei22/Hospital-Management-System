@@ -23,8 +23,14 @@
     <form class="filter-box" th:action="@{/appointment}" method="get">
         <label>Status:
             <select name="status">
-                <option value="">-- All --</option>
-                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${status == s}"></option>
+                <option value="">-- All Statuses --</option>
+                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}" th:selected="${status == s.name()}"></option>
+            </select>
+        </label>
+        <label>Department:
+            <select name="departmentId">
+                <option value="">-- All Departments --</option>
+                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${departmentId == d.id}"></option>
             </select>
         </label>
         <label>Patient:
@@ -43,13 +49,31 @@
             <select name="sortField">
                 <option value="admissionDate" th:selected="${sortField == 'admissionDate'}">Admission Date</option>
                 <option value="status" th:selected="${sortField == 'status'}">Status</option>
+                <option value="departmentId" th:selected="${sortField == 'departmentId'}">Department ID</option>
                 <option value="patientId" th:selected="${sortField == 'patientId'}">Patient ID</option>
+                <option value="id" th:selected="${sortField == 'id'}">ID</option>
             </select>
         </label>
         <label>Order:
             <select name="sortDir">
                 <option value="asc" th:selected="${sortDir == 'asc'}">Ascending</option>
                 <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
+            </select>
+        </label>
+        <label>Then By:
+            <select name="sortField2">
+                <option value="">-- None --</option>
+                <option value="admissionDate" th:selected="${sortField2 == 'admissionDate'}">Admission Date</option>
+                <option value="status" th:selected="${sortField2 == 'status'}">Status</option>
+                <option value="departmentId" th:selected="${sortField2 == 'departmentId'}">Department ID</option>
+                <option value="patientId" th:selected="${sortField2 == 'patientId'}">Patient ID</option>
+                <option value="id" th:selected="${sortField2 == 'id'}">ID</option>
+            </select>
+        </label>
+        <label>Order 2:
+            <select name="sortDir2">
+                <option value="asc" th:selected="${sortDir2 == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${sortDir2 == 'desc'}">Descending</option>
             </select>
         </label>
         <button class="btn btn-primary" type="submit">Apply</button>
@@ -59,16 +83,28 @@
     <table>
         <thead>
         <tr>
-            <th>Appointment ID</th>
-            <th>Patient ID</th>
-            <th>Department ID</th>
             <th>
-                <a th:href="@{/appointment(status=${status}, patientId=${patientId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField='admissionDate', sortDir=${sortField == 'admissionDate' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/appointment(status=${status}, departmentId=${departmentId}, patientId=${patientId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField='id', sortDir=${sortField == 'id' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
+                    ID <span th:if="${sortField == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/appointment(status=${status}, departmentId=${departmentId}, patientId=${patientId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField='patientId', sortDir=${sortField == 'patientId' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
+                    Patient ID <span th:if="${sortField == 'patientId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/appointment(status=${status}, departmentId=${departmentId}, patientId=${patientId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField='departmentId', sortDir=${sortField == 'departmentId' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
+                    Department ID <span th:if="${sortField == 'departmentId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/appointment(status=${status}, departmentId=${departmentId}, patientId=${patientId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField='admissionDate', sortDir=${sortField == 'admissionDate' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     Admission Date <span th:if="${sortField == 'admissionDate'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
             <th>
-                <a th:href="@{/appointment(status=${status}, patientId=${patientId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField='status', sortDir=${sortField == 'status' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/appointment(status=${status}, departmentId=${departmentId}, patientId=${patientId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField='status', sortDir=${sortField == 'status' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     Status <span th:if="${sortField == 'status'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>

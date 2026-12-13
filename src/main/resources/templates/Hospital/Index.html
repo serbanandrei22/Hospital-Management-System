@@ -27,10 +27,14 @@
         <label>City:
             <input type="text" name="city" th:value="${city}" placeholder="Search city...">
         </label>
+        <label>Emergency Hotline:
+            <input type="text" name="emergencyHotline" th:value="${emergencyHotline}" placeholder="Search hotline...">
+        </label>
         <label>Sort By:
             <select name="sortField">
                 <option value="name" th:selected="${sortField == 'name'}">Name</option>
                 <option value="city" th:selected="${sortField == 'city'}">City</option>
+                <option value="emergencyHotline" th:selected="${sortField == 'emergencyHotline'}">Emergency Hotline</option>
                 <option value="id" th:selected="${sortField == 'id'}">ID</option>
             </select>
         </label>
@@ -40,6 +44,21 @@
                 <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
             </select>
         </label>
+        <label>Then By:
+            <select name="sortField2">
+                <option value="">-- None --</option>
+                <option value="name" th:selected="${sortField2 == 'name'}">Name</option>
+                <option value="city" th:selected="${sortField2 == 'city'}">City</option>
+                <option value="emergencyHotline" th:selected="${sortField2 == 'emergencyHotline'}">Emergency Hotline</option>
+                <option value="id" th:selected="${sortField2 == 'id'}">ID</option>
+            </select>
+        </label>
+        <label>Order 2:
+            <select name="sortDir2">
+                <option value="asc" th:selected="${sortDir2 == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${sortDir2 == 'desc'}">Descending</option>
+            </select>
+        </label>
         <button class="btn btn-primary" type="submit">Apply</button>
         <a class="btn btn-secondary" th:href="@{/hospital}">Reset</a>
     </form>
@@ -47,14 +66,18 @@
     <table>
         <thead>
         <tr>
-            <th>Hospital ID</th>
             <th>
-                <a th:href="@{/hospital(name=${name}, city=${city}, sortField='name', sortDir=${sortField == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/hospital(name=${name}, city=${city}, emergencyHotline=${emergencyHotline}, sortField='id', sortDir=${sortField == 'id' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
+                    Hospital ID <span th:if="${sortField == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/hospital(name=${name}, city=${city}, emergencyHotline=${emergencyHotline}, sortField='name', sortDir=${sortField == 'name' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     Hospital Name <span th:if="${sortField == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
             <th>
-                <a th:href="@{/hospital(name=${name}, city=${city}, sortField='city', sortDir=${sortField == 'city' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/hospital(name=${name}, city=${city}, emergencyHotline=${emergencyHotline}, sortField='city', sortDir=${sortField == 'city' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     City <span th:if="${sortField == 'city'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>

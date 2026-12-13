@@ -46,6 +46,20 @@
                 <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
             </select>
         </label>
+        <label>Then By:
+            <select name="sortField2">
+                <option value="">-- None --</option>
+                <option value="name" th:selected="${sortField2 == 'name'}">Name</option>
+                <option value="licenseNumber" th:selected="${sortField2 == 'licenseNumber'}">License Number</option>
+                <option value="departmentId" th:selected="${sortField2 == 'departmentId'}">Department ID</option>
+            </select>
+        </label>
+        <label>Order 2:
+            <select name="sortDir2">
+                <option value="asc" th:selected="${sortDir2 == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${sortDir2 == 'desc'}">Descending</option>
+            </select>
+        </label>
         <button class="btn btn-primary" type="submit">Apply</button>
         <a class="btn btn-secondary" th:href="@{/doctor}">Reset</a>
     </form>
@@ -55,13 +69,13 @@
         <tr>
             <th>Doctor ID</th>
             <th>
-                <a th:href="@{/doctor(name=${name}, licenseNumber=${licenseNumber}, departmentId=${departmentId}, sortField='name', sortDir=${sortField == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/doctor(name=${name}, licenseNumber=${licenseNumber}, departmentId=${departmentId}, sortField='name', sortDir=${sortField == 'name' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     Doctor Name <span th:if="${sortField == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
             <th>Department ID</th>
             <th>
-                <a th:href="@{/doctor(name=${name}, licenseNumber=${licenseNumber}, departmentId=${departmentId}, sortField='licenseNumber', sortDir=${sortField == 'licenseNumber' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/doctor(name=${name}, licenseNumber=${licenseNumber}, departmentId=${departmentId}, sortField='licenseNumber', sortDir=${sortField == 'licenseNumber' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     License Number <span th:if="${sortField == 'licenseNumber'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>

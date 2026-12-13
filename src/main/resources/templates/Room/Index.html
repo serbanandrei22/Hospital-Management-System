@@ -22,22 +22,22 @@
 
     <form class="filter-box" th:action="@{/room}" method="get">
         <label>Number:
-            <input type="text" name="number" th:value="${number}" placeholder="e.g. 101">
+            <input type="text" name="number" th:value="${number}" placeholder="Room number...">
         </label>
         <label>Status:
             <select name="status">
-                <option value="">-- All --</option>
-                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${status == s}"></option>
+                <option value="">-- All Statuses --</option>
+                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}" th:selected="${status == s.name()}"></option>
             </select>
         </label>
         <label>Hospital:
             <select name="hospitalId">
-                <option value="">-- All --</option>
+                <option value="">-- All Hospitals --</option>
                 <option th:each="h : ${hospitals}" th:value="${h.id}" th:text="${h.name}" th:selected="${hospitalId == h.id}"></option>
             </select>
         </label>
         <label>Min Capacity:
-            <input type="number" step="0.5" name="minCapacity" th:value="${minCapacity}">
+            <input type="number" step="1" min="0" name="minCapacity" th:value="${minCapacity}" placeholder="e.g. 2">
         </label>
         <label>Sort By:
             <select name="sortField">
@@ -45,12 +45,29 @@
                 <option value="floorNumber" th:selected="${sortField == 'floorNumber'}">Floor</option>
                 <option value="capacity" th:selected="${sortField == 'capacity'}">Capacity</option>
                 <option value="status" th:selected="${sortField == 'status'}">Status</option>
+                <option value="hospitalId" th:selected="${sortField == 'hospitalId'}">Hospital ID</option>
             </select>
         </label>
         <label>Order:
             <select name="sortDir">
                 <option value="asc" th:selected="${sortDir == 'asc'}">Ascending</option>
                 <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
+            </select>
+        </label>
+        <label>Then By:
+            <select name="sortField2">
+                <option value="">-- None --</option>
+                <option value="number" th:selected="${sortField2 == 'number'}">Number</option>
+                <option value="floorNumber" th:selected="${sortField2 == 'floorNumber'}">Floor</option>
+                <option value="capacity" th:selected="${sortField2 == 'capacity'}">Capacity</option>
+                <option value="status" th:selected="${sortField2 == 'status'}">Status</option>
+                <option value="hospitalId" th:selected="${sortField2 == 'hospitalId'}">Hospital ID</option>
+            </select>
+        </label>
+        <label>Order 2:
+            <select name="sortDir2">
+                <option value="asc" th:selected="${sortDir2 == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${sortDir2 == 'desc'}">Descending</option>
             </select>
         </label>
         <button class="btn btn-primary" type="submit">Apply</button>
@@ -62,22 +79,26 @@
         <tr>
             <th>Room ID</th>
             <th>
-                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='number', sortDir=${sortField == 'number' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='number', sortDir=${sortField == 'number' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     Number <span th:if="${sortField == 'number'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
-            <th>Hospital ID</th>
             <th>
-                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='floorNumber', sortDir=${sortField == 'floorNumber' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='floorNumber', sortDir=${sortField == 'floorNumber' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     Floor <span th:if="${sortField == 'floorNumber'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
             <th>
-                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='capacity', sortDir=${sortField == 'capacity' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='capacity', sortDir=${sortField == 'capacity' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     Capacity <span th:if="${sortField == 'capacity'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
-            <th>Status</th>
+            <th>
+                <a th:href="@{/room(number=${number}, status=${status}, hospitalId=${hospitalId}, minCapacity=${minCapacity}, sortField='status', sortDir=${sortField == 'status' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
+                    Status <span th:if="${sortField == 'status'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>Hospital ID</th>
             <th>Actions</th>
         </tr>
         </thead>
@@ -85,10 +106,10 @@
         <tr th:each="r : ${rooms}">
             <td th:text="${r.id}"></td>
             <td th:text="${r.number}"></td>
-            <td th:text="${r.hospitalId}"></td>
             <td th:text="${r.floorNumber}"></td>
             <td th:text="${r.capacity}"></td>
             <td th:text="${r.status}"></td>
+            <td th:text="${r.hospitalId}"></td>
             <td>
                 <a th:href="@{/room/{id}(id=${r.id})}">Details</a> |
                 <a th:href="@{/room/{id}/edit(id=${r.id})}">Edit</a> |

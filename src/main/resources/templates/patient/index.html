@@ -17,10 +17,8 @@
 </nav>
 <div class="container">
     <h1>All Patients</h1>
-
     <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
     <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
-
     <p><a class="btn btn-primary" th:href="@{/patient/new}">Add a New Patient</a></p>
 
     <form class="filter-box" th:action="@{/patient}" method="get">
@@ -30,17 +28,36 @@
         <label>Email:
             <input type="text" name="email" th:value="${email}" placeholder="Search email...">
         </label>
+        <label>Phone Number:
+            <input type="text" name="phoneNumber" th:value="${phoneNumber}" placeholder="Search phone...">
+        </label>
         <label>Sort By:
             <select name="sortField">
                 <option value="name" th:selected="${sortField == 'name'}">Name</option>
                 <option value="email" th:selected="${sortField == 'email'}">Email</option>
                 <option value="phoneNumber" th:selected="${sortField == 'phoneNumber'}">Phone Number</option>
+                <option value="id" th:selected="${sortField == 'id'}">ID</option>
             </select>
         </label>
         <label>Order:
             <select name="sortDir">
                 <option value="asc" th:selected="${sortDir == 'asc'}">Ascending</option>
                 <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
+            </select>
+        </label>
+        <label>Then By:
+            <select name="sortField2">
+                <option value="">-- None --</option>
+                <option value="name" th:selected="${sortField2 == 'name'}">Name</option>
+                <option value="email" th:selected="${sortField2 == 'email'}">Email</option>
+                <option value="phoneNumber" th:selected="${sortField2 == 'phoneNumber'}">Phone Number</option>
+                <option value="id" th:selected="${sortField2 == 'id'}">ID</option>
+            </select>
+        </label>
+        <label>Order 2:
+            <select name="sortDir2">
+                <option value="asc" th:selected="${sortDir2 == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${sortDir2 == 'desc'}">Descending</option>
             </select>
         </label>
         <button class="btn btn-primary" type="submit">Apply</button>
@@ -50,19 +67,22 @@
     <table>
         <thead>
         <tr>
-            <th>Patient ID</th>
             <th>
-                <a th:href="@{/patient(name=${name}, email=${email}, sortField='name', sortDir=${sortField == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/patient(name=${name}, email=${email}, phoneNumber=${phoneNumber}, sortField='id', sortDir=${sortField == 'id' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
+                    Patient ID <span th:if="${sortField == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/patient(name=${name}, email=${email}, phoneNumber=${phoneNumber}, sortField='name', sortDir=${sortField == 'name' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     Name <span th:if="${sortField == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
             <th>
-                <a th:href="@{/patient(name=${name}, email=${email}, sortField='email', sortDir=${sortField == 'email' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                <a th:href="@{/patient(name=${name}, email=${email}, phoneNumber=${phoneNumber}, sortField='email', sortDir=${sortField == 'email' and sortDir == 'asc' ? 'desc' : 'asc'}, sortField2=${sortField2}, sortDir2=${sortDir2})}">
                     Email <span th:if="${sortField == 'email'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
             <th>Phone Number</th>
-            <th>Appointments</th>
             <th>Actions</th>
         </tr>
         </thead>
@@ -72,7 +92,6 @@
             <td th:text="${p.name}"></td>
             <td th:text="${p.email}"></td>
             <td th:text="${p.phoneNumber}"></td>
-            <td th:text="${p.appointments}"></td>
             <td>
                 <a th:href="@{/patient/{id}(id=${p.id})}">Details</a> |
                 <a th:href="@{/patient/{id}/edit(id=${p.id})}">Edit</a> |
