@@ -52,15 +52,24 @@ public class HospitalService {
         return hospitalRepository.findAll();
     }
 
-    public List<Hospital> searchHospitals(String name, String city, String emergencyHotline, String sortField, String sortDir) {
-        Comparator<Hospital> comparator = switch (sortField != null ? sortField : "name") {
+    private Comparator<Hospital> buildComparator(String field, String dir) {
+        Comparator<Hospital> comp = switch (field != null ? field : "name") {
             case "city" -> Comparator.comparing(Hospital::getCity, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
             case "emergencyHotline" -> Comparator.comparing(Hospital::getEmergencyHotline, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
             case "id" -> Comparator.comparing(Hospital::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Hospital::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
-        if ("desc".equalsIgnoreCase(sortDir)) {
-            comparator = comparator.reversed();
+        if ("desc".equalsIgnoreCase(dir)) {
+            comp = comp.reversed();
+        }
+        return comp;
+    }
+
+    public List<Hospital> searchHospitals(String name, String city, String emergencyHotline,
+                                          String sortField, String sortDir, String sortField2, String sortDir2) {
+        Comparator<Hospital> comparator = buildComparator(sortField, sortDir);
+        if (sortField2 != null && !sortField2.isBlank()) {
+            comparator = comparator.thenComparing(buildComparator(sortField2, sortDir2));
         }
 
         return hospitalRepository.findAll().stream()

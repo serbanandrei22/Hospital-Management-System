@@ -58,14 +58,23 @@ public class DepartmentService {
         return departmentRepository.findAll();
     }
 
-    public List<Department> searchDepartments(String name, String hospitalId, String sortField, String sortDir) {
-        Comparator<Department> comparator = switch (sortField != null ? sortField : "name") {
+    private Comparator<Department> buildComparator(String field, String dir) {
+        Comparator<Department> comp = switch (field != null ? field : "name") {
             case "hospitalId" -> Comparator.comparing(Department::getHospitalId, SortUtils.naturalIdComparator());
             case "id" -> Comparator.comparing(Department::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Department::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
-        if ("desc".equalsIgnoreCase(sortDir)) {
-            comparator = comparator.reversed();
+        if ("desc".equalsIgnoreCase(dir)) {
+            comp = comp.reversed();
+        }
+        return comp;
+    }
+
+    public List<Department> searchDepartments(String name, String hospitalId,
+                                              String sortField, String sortDir, String sortField2, String sortDir2) {
+        Comparator<Department> comparator = buildComparator(sortField, sortDir);
+        if (sortField2 != null && !sortField2.isBlank()) {
+            comparator = comparator.thenComparing(buildComparator(sortField2, sortDir2));
         }
 
         return departmentRepository.findAll().stream()

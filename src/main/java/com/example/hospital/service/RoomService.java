@@ -42,8 +42,8 @@ public class RoomService {
         return roomRepository.findAll();
     }
 
-    public List<Room> searchRooms(String number, String status, String hospitalId, Double minCapacity, String sortField, String sortDir) {
-        Comparator<Room> comparator = switch (sortField != null ? sortField : "number") {
+    private Comparator<Room> buildComparator(String field, String dir) {
+        Comparator<Room> comp = switch (field != null ? field : "number") {
             case "floor", "floorNumber" -> Comparator.comparingInt(Room::getFloorNumber);
             case "capacity" -> Comparator.comparingDouble(Room::getCapacity);
             case "status" -> Comparator.comparing(r -> r.getStatus() != null ? r.getStatus().name() : "", String.CASE_INSENSITIVE_ORDER);
@@ -51,8 +51,17 @@ public class RoomService {
             case "id" -> Comparator.comparing(Room::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Room::getNumber, SortUtils.naturalIdComparator());
         };
-        if ("desc".equalsIgnoreCase(sortDir)) {
-            comparator = comparator.reversed();
+        if ("desc".equalsIgnoreCase(dir)) {
+            comp = comp.reversed();
+        }
+        return comp;
+    }
+
+    public List<Room> searchRooms(String number, String status, String hospitalId, Double minCapacity,
+                                  String sortField, String sortDir, String sortField2, String sortDir2) {
+        Comparator<Room> comparator = buildComparator(sortField, sortDir);
+        if (sortField2 != null && !sortField2.isBlank()) {
+            comparator = comparator.thenComparing(buildComparator(sortField2, sortDir2));
         }
 
         return roomRepository.findAll().stream()

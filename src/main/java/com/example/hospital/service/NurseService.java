@@ -34,15 +34,24 @@ public class NurseService {
         return nurseRepository.findAll();
     }
 
-    public List<Nurse> searchNurses(String name, String qualificationLevel, String departmentId, String sortField, String sortDir) {
-        Comparator<Nurse> comparator = switch (sortField != null ? sortField : "name") {
+    private Comparator<Nurse> buildComparator(String field, String dir) {
+        Comparator<Nurse> comp = switch (field != null ? field : "name") {
             case "qualificationLevel" -> Comparator.comparing(n -> n.getQualificationLevel() != null ? n.getQualificationLevel().name() : "", String.CASE_INSENSITIVE_ORDER);
             case "departmentId" -> Comparator.comparing(Nurse::getDepartmentId, SortUtils.naturalIdComparator());
             case "id" -> Comparator.comparing(Nurse::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Nurse::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
-        if ("desc".equalsIgnoreCase(sortDir)) {
-            comparator = comparator.reversed();
+        if ("desc".equalsIgnoreCase(dir)) {
+            comp = comp.reversed();
+        }
+        return comp;
+    }
+
+    public List<Nurse> searchNurses(String name, String qualificationLevel, String departmentId,
+                                    String sortField, String sortDir, String sortField2, String sortDir2) {
+        Comparator<Nurse> comparator = buildComparator(sortField, sortDir);
+        if (sortField2 != null && !sortField2.isBlank()) {
+            comparator = comparator.thenComparing(buildComparator(sortField2, sortDir2));
         }
 
         return nurseRepository.findAll().stream()

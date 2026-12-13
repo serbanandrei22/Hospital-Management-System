@@ -35,8 +35,10 @@ public class NurseController {
                              @RequestParam(required = false) String departmentId,
                              @RequestParam(defaultValue = "name") String sortField,
                              @RequestParam(defaultValue = "asc") String sortDir,
+                             @RequestParam(required = false) String sortField2,
+                             @RequestParam(defaultValue = "asc") String sortDir2,
                              Model model) {
-        model.addAttribute("nurses", nurseService.searchNurses(name, qualificationLevel, departmentId, sortField, sortDir));
+        model.addAttribute("nurses", nurseService.searchNurses(name, qualificationLevel, departmentId, sortField, sortDir, sortField2, sortDir2));
         model.addAttribute("statuses", Nurse.QualificationLevel.values());
         model.addAttribute("qualificationLevels", Nurse.QualificationLevel.values());
         model.addAttribute("departments", departmentService.getAllDepartments());
@@ -45,6 +47,8 @@ public class NurseController {
         model.addAttribute("departmentId", departmentId);
         model.addAttribute("sortField", sortField);
         model.addAttribute("sortDir", sortDir);
+        model.addAttribute("sortField2", sortField2);
+        model.addAttribute("sortDir2", sortDir2);
         return "nurse/index";
     }
 

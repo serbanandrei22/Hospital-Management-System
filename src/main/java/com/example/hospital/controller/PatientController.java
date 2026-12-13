@@ -31,14 +31,18 @@ public class PatientController {
                                @RequestParam(required = false) String phoneNumber,
                                @RequestParam(defaultValue = "name") String sortField,
                                @RequestParam(defaultValue = "asc") String sortDir,
+                               @RequestParam(required = false) String sortField2,
+                               @RequestParam(defaultValue = "asc") String sortDir2,
                                Model model) {
-        model.addAttribute("patients", patientService.searchPatients(name, email, phoneNumber, sortField, sortDir));
+        model.addAttribute("patients", patientService.searchPatients(name, email, phoneNumber, sortField, sortDir, sortField2, sortDir2));
         model.addAttribute("allAppointments", appointmentService.getAllAppointments());
         model.addAttribute("name", name);
         model.addAttribute("email", email);
         model.addAttribute("phoneNumber", phoneNumber);
         model.addAttribute("sortField", sortField);
         model.addAttribute("sortDir", sortDir);
+        model.addAttribute("sortField2", sortField2);
+        model.addAttribute("sortDir2", sortDir2);
         return "patient/index";
     }
 

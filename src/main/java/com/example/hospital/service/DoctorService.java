@@ -40,15 +40,24 @@ public class DoctorService {
         return doctorRepository.findAll();
     }
 
-    public List<Doctor> searchDoctors(String name, String licenseNumber, String departmentId, String sortField, String sortDir) {
-        Comparator<Doctor> comparator = switch (sortField != null ? sortField : "name") {
+    private Comparator<Doctor> buildComparator(String field, String dir) {
+        Comparator<Doctor> comp = switch (field != null ? field : "name") {
             case "licenseNumber" -> Comparator.comparing(Doctor::getLicenseNumber, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
             case "departmentId" -> Comparator.comparing(Doctor::getDepartmentId, SortUtils.naturalIdComparator());
             case "id" -> Comparator.comparing(Doctor::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Doctor::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
-        if ("desc".equalsIgnoreCase(sortDir)) {
-            comparator = comparator.reversed();
+        if ("desc".equalsIgnoreCase(dir)) {
+            comp = comp.reversed();
+        }
+        return comp;
+    }
+
+    public List<Doctor> searchDoctors(String name, String licenseNumber, String departmentId,
+                                      String sortField, String sortDir, String sortField2, String sortDir2) {
+        Comparator<Doctor> comparator = buildComparator(sortField, sortDir);
+        if (sortField2 != null && !sortField2.isBlank()) {
+            comparator = comparator.thenComparing(buildComparator(sortField2, sortDir2));
         }
 
         return doctorRepository.findAll().stream()

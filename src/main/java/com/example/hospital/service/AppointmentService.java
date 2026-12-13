@@ -57,16 +57,26 @@ public class AppointmentService {
         return appointmentRepository.findAll();
     }
 
-    public List<Appointment> searchAppointments(String status, String departmentId, String patientId, LocalDate dateFrom, LocalDate dateTo, String sortField, String sortDir) {
-        Comparator<Appointment> comparator = switch (sortField != null ? sortField : "admissionDate") {
+    private Comparator<Appointment> buildComparator(String field, String dir) {
+        Comparator<Appointment> comp = switch (field != null ? field : "admissionDate") {
             case "status" -> Comparator.comparing(a -> a.getStatus() != null ? a.getStatus().name() : "", String.CASE_INSENSITIVE_ORDER);
             case "departmentId" -> Comparator.comparing(Appointment::getDepartmentId, SortUtils.naturalIdComparator());
             case "patientId" -> Comparator.comparing(Appointment::getPatientId, SortUtils.naturalIdComparator());
             case "id" -> Comparator.comparing(Appointment::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Appointment::getAdmissionDate, Comparator.nullsLast(Comparator.naturalOrder()));
         };
-        if ("desc".equalsIgnoreCase(sortDir)) {
-            comparator = comparator.reversed();
+        if ("desc".equalsIgnoreCase(dir)) {
+            comp = comp.reversed();
+        }
+        return comp;
+    }
+
+    public List<Appointment> searchAppointments(String status, String departmentId, String patientId,
+                                                LocalDate dateFrom, LocalDate dateTo,
+                                                String sortField, String sortDir, String sortField2, String sortDir2) {
+        Comparator<Appointment> comparator = buildComparator(sortField, sortDir);
+        if (sortField2 != null && !sortField2.isBlank()) {
+            comparator = comparator.thenComparing(buildComparator(sortField2, sortDir2));
         }
 
         return appointmentRepository.findAll().stream()

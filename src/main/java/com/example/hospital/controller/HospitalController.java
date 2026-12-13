@@ -35,13 +35,17 @@ public class HospitalController {
                                 @RequestParam(required = false) String emergencyHotline,
                                 @RequestParam(defaultValue = "name") String sortField,
                                 @RequestParam(defaultValue = "asc") String sortDir,
+                                @RequestParam(required = false) String sortField2,
+                                @RequestParam(defaultValue = "asc") String sortDir2,
                                 Model model) {
-        model.addAttribute("hospitals", hospitalService.searchHospitals(name, city, emergencyHotline, sortField, sortDir));
+        model.addAttribute("hospitals", hospitalService.searchHospitals(name, city, emergencyHotline, sortField, sortDir, sortField2, sortDir2));
         model.addAttribute("name", name);
         model.addAttribute("city", city);
         model.addAttribute("emergencyHotline", emergencyHotline);
         model.addAttribute("sortField", sortField);
         model.addAttribute("sortDir", sortDir);
+        model.addAttribute("sortField2", sortField2);
+        model.addAttribute("sortDir2", sortDir2);
         return "hospital/index";
     }
 

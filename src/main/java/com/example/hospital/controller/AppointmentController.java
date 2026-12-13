@@ -52,8 +52,10 @@ public class AppointmentController {
                                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
                                    @RequestParam(defaultValue = "admissionDate") String sortField,
                                    @RequestParam(defaultValue = "asc") String sortDir,
+                                   @RequestParam(required = false) String sortField2,
+                                   @RequestParam(defaultValue = "asc") String sortDir2,
                                    Model model) {
-        model.addAttribute("appointments", appointmentService.searchAppointments(status, departmentId, patientId, dateFrom, dateTo, sortField, sortDir));
+        model.addAttribute("appointments", appointmentService.searchAppointments(status, departmentId, patientId, dateFrom, dateTo, sortField, sortDir, sortField2, sortDir2));
         model.addAttribute("statuses", Appointment.AppointmentStatus.values());
         model.addAttribute("departments", departmentService.getAllDepartments());
         model.addAttribute("patients", patientService.getAllPatients());
@@ -64,6 +66,8 @@ public class AppointmentController {
         model.addAttribute("dateTo", dateTo);
         model.addAttribute("sortField", sortField);
         model.addAttribute("sortDir", sortDir);
+        model.addAttribute("sortField2", sortField2);
+        model.addAttribute("sortDir2", sortDir2);
         return "appointment/index";
     }
 

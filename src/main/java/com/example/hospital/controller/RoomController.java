@@ -36,8 +36,10 @@ public class RoomController {
                             @RequestParam(required = false) Double minCapacity,
                             @RequestParam(defaultValue = "number") String sortField,
                             @RequestParam(defaultValue = "asc") String sortDir,
+                            @RequestParam(required = false) String sortField2,
+                            @RequestParam(defaultValue = "asc") String sortDir2,
                             Model model) {
-        model.addAttribute("rooms", roomService.searchRooms(number, status, hospitalId, minCapacity, sortField, sortDir));
+        model.addAttribute("rooms", roomService.searchRooms(number, status, hospitalId, minCapacity, sortField, sortDir, sortField2, sortDir2));
         model.addAttribute("statuses", Room.RoomStatus.values());
         model.addAttribute("hospitals", hospitalService.getAllHospital());
         model.addAttribute("number", number);
@@ -46,6 +48,8 @@ public class RoomController {
         model.addAttribute("minCapacity", minCapacity);
         model.addAttribute("sortField", sortField);
         model.addAttribute("sortDir", sortDir);
+        model.addAttribute("sortField2", sortField2);
+        model.addAttribute("sortDir2", sortDir2);
         return "room/index";
     }
 

@@ -46,13 +46,17 @@ public class DepartmentController {
                                   @RequestParam(required = false) String hospitalId,
                                   @RequestParam(defaultValue = "name") String sortField,
                                   @RequestParam(defaultValue = "asc") String sortDir,
+                                  @RequestParam(required = false) String sortField2,
+                                  @RequestParam(defaultValue = "asc") String sortDir2,
                                   Model model) {
-        model.addAttribute("departments", departmentService.searchDepartments(name, hospitalId, sortField, sortDir));
+        model.addAttribute("departments", departmentService.searchDepartments(name, hospitalId, sortField, sortDir, sortField2, sortDir2));
         model.addAttribute("hospitals", hospitalService.getAllHospital());
         model.addAttribute("name", name);
         model.addAttribute("hospitalId", hospitalId);
         model.addAttribute("sortField", sortField);
         model.addAttribute("sortDir", sortDir);
+        model.addAttribute("sortField2", sortField2);
+        model.addAttribute("sortDir2", sortDir2);
         return "department/index";
     }
 

@@ -37,15 +37,24 @@ public class PatientService {
         return patientRepository.findAll();
     }
 
-    public List<Patient> searchPatients(String name, String email, String phoneNumber, String sortField, String sortDir) {
-        Comparator<Patient> comparator = switch (sortField != null ? sortField : "name") {
+    private Comparator<Patient> buildComparator(String field, String dir) {
+        Comparator<Patient> comp = switch (field != null ? field : "name") {
             case "email" -> Comparator.comparing(Patient::getEmail, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
             case "phoneNumber" -> Comparator.comparing(Patient::getPhoneNumber, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
             case "id" -> Comparator.comparing(Patient::getId, SortUtils.naturalIdComparator());
             default -> Comparator.comparing(Patient::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         };
-        if ("desc".equalsIgnoreCase(sortDir)) {
-            comparator = comparator.reversed();
+        if ("desc".equalsIgnoreCase(dir)) {
+            comp = comp.reversed();
+        }
+        return comp;
+    }
+
+    public List<Patient> searchPatients(String name, String email, String phoneNumber,
+                                        String sortField, String sortDir, String sortField2, String sortDir2) {
+        Comparator<Patient> comparator = buildComparator(sortField, sortDir);
+        if (sortField2 != null && !sortField2.isBlank()) {
+            comparator = comparator.thenComparing(buildComparator(sortField2, sortDir2));
         }
 
         return patientRepository.findAll().stream()
